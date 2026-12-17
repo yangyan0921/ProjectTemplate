@@ -1,1 +1,7 @@
-
+[
+  {"id":"B001","title":"Accessible Design","author":"A. Chen","subject":"Accessibility","isbn":"9780000000001","year":2024,"total_copies":3,"available_copies":2},
+  {"id":"B002","title":"Software Engineering","author":"I. Sommerville","subject":"Computing","isbn":"9780000000002","year":2019,"total_copies":2,"available_copies":0},
+  {"id":"B003","title":"Human-Computer Interaction","author":"J. Preece","subject":"Interface design","isbn":"9780000000003","year":2020,"total_copies":2,"available_copies":1},
+  {"id":"B004","title":"Web Accessibility","author":"M. Li","subject":"Accessibility","isbn":"9780000000004","year":2023,"total_copies":4,"available_copies":4},
+  {"id":"B005","title":"Database Systems","author":"C. Date","subject":"Computing","isbn":"9780000000005","year":2018,"total_copies":1,"available_copies":1}
+]
