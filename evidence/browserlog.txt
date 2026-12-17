@@ -1,0 +1,5 @@
+PASS skip link, blank/absent/overlong recovery, second-result focus restoration
+PASS late return and CNY 62 block
+PASS staff overdue report, settlement and successful retry
+PASS FIFO hold notice and collection, 320px account width, no page errors
+Browser 158.0.8127.108

@@ -1,0 +1,14 @@
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172b3a;background:#f7f9fa;line-height:1.55}
+*{box-sizing:border-box}body{margin:0}.shell{max-width:52rem;margin:auto;padding:1rem 1.5rem}
+header{background:#12334a;color:white;padding:1.2rem 0 1.5rem}header h1{font-size:2.3rem;margin:.1rem 0}.eyebrow{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}header p{margin:.2rem 0}
+main{padding-top:2rem;padding-bottom:3rem}form{background:white;border:1px solid #b7c4cc;border-radius:.55rem;padding:1.3rem}label{display:block;font-weight:700;font-size:1.15rem;margin-bottom:.55rem}.search-row{display:flex;gap:.6rem}.search-row input{flex:1;min-width:0;font:inherit;padding:.65rem;border:2px solid #647a89;border-radius:.3rem}button{font:inherit;border:2px solid #12334a;border-radius:.3rem;background:#12334a;color:white;padding:.55rem 1rem;cursor:pointer}button:hover{background:#244e68}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #d15a00;outline-offset:3px}.skip{position:absolute;left:-10000px;top:0;background:white;color:#12334a;padding:.5rem}.skip:focus{left:1rem;top:1rem;z-index:5}.hint{font-size:.93rem;color:#425866}#status{min-height:1.7em;font-weight:700}.error{color:#a22919}ol{padding-left:1.5rem}li{margin:.7rem 0}li button{display:block;width:100%;text-align:left;background:white;color:#12334a}li button:hover{background:#e8f0f4}dl{display:grid;grid-template-columns:minmax(8rem,10rem) 1fr;gap:.5rem 1rem}dt{font-weight:700}dd{margin:0}footer{border-top:1px solid #b7c4cc;color:#425866;font-size:.9rem}h2{margin-top:1.8rem}@media(max-width:35rem){.search-row{display:block}.search-row input,.search-row button{width:100%;margin-bottom:.6rem}dl{display:block}dt{margin-top:.7rem}}
+nav {margin:1rem 0 1.6rem} a{color:#174d6a} nav a {padding:.6rem 0}
+input,select {max-width:100%;font:inherit;padding:.55rem;border:2px solid #647a89;border-radius:.3rem}
+#auth input{width:100%}#auth label{margin-top:.6rem}
+button,select{margin:.25rem .2rem .25rem 0}
+:focus-visible, #feedback:focus, #detail-title:focus, #account:focus{outline:3px solid #ac4800;outline-offset:4px}
+#feedback{font-weight:700} #feedback:empty{display:none}
+#summary p,dd,h2,li button{overflow-wrap:anywhere}
+#summary h3{margin:1.25rem 0 .25rem}#summary p{margin:.35rem 0}
+#account{border-top:1px solid #b7c4cc;padding-top:1.4rem}
+[hidden]{display:none!important}

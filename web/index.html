@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AccessCatalog | Campus library</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header><div class="shell"><p class="eyebrow">BJUT · Group G6</p><h1>AccessCatalog</h1><p>Find a book by title, author, subject, or ISBN.</p></div></header>
+  <main id="main" class="shell">
+    <nav><a href="#query">Find books</a> · <a href="#account">Library account</a></nav>
+    <form id="search-form" role="search" novalidate>
+      <label for="query">Search the catalog</label>
+      <div class="search-row"><input id="query" name="q" type="search" autocomplete="off"  aria-describedby="search-help" required><button type="submit">Search</button></div>
+      <p id="search-help" class="hint">Try “Accessible” or “Database”. Use up to 120 characters. Tab moves to results.</p>
+    </form>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true">Ready to search.</p>
+    <section id="results-panel" aria-labelledby="results-title" hidden><h2 id="results-title">Results</h2><ol id="results"></ol></section>
+    <section id="detail-panel" aria-labelledby="detail-title" hidden><h2 id="detail-title" tabindex="-1">Record details</h2><dl id="detail"></dl><div id="actions" hidden>
+    <label for="qty">Copies to borrow</label><select id="qty"><option>1</option><option>2</option><option>3</option></select>
+    <button id="borrow" type="button">Borrow</button>
+    <button id="hold" type="button">Place hold</button></div>
+    <p id="signin-hint"><a href="#account">Sign in as a patron</a> to borrow or reserve this title.</p>
+    <button id="back" type="button">Back to results</button></section>
+    <section aria-labelledby="account"><h2 id="account" tabindex="-1">Library account</h2>
+    <form id="auth">
+      <label for="name">Account name</label><input id="name" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <p class="hint">New patron? Use 3–32 letters, digits, underscores or hyphens and a password of 8–128 characters.</p>
+      <button value="login">Sign in</button> <button value="register">Register as patron</button>
+    </form>
+    <div id="profile" hidden><button id="refresh">Refresh account</button> <button id="logout">Sign out</button><div id="summary"></div></div>
+    <p role="status" aria-atomic="true" id="feedback" tabindex="-1"></p>
+    </section>
+  </main>
+  <footer class="shell"><p>Demonstration catalog. All records and ISBNs are synthetic.</p></footer>
+</body>
+</html>

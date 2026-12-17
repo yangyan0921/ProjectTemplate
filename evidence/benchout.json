@@ -1,0 +1,11 @@
+{
+  "records": 10000,
+  "warmup_queries": 10,
+  "measured_queries": 100,
+  "p95_ms_nearest_rank": 8.153799921274185,
+  "median_ms": 7.568400120362639,
+  "max_ms": 8.413699921220541,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.6",
+  "data": "synthetic"
+}
