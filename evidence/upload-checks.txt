@@ -1,0 +1,36 @@
+AccessCatalog v2 GitHub upload package verification
+
+Production files match the supplied AccessCatalog_v2 archive.
+Run from the upload package root with Python 3.14.6 on Windows.
+
+python -m pytest -q
+41 passed, 4 subtests passed in 3.12s
+
+python -m ruff check .
+All checks passed!
+
+python check_model.py
+24 transitions checked. Conservation and debt guard hold.
+(62, 1, 0) borrow (62, 1, 0)
+(62, 1, 0) pay (0, 1, 0)
+(0, 1, 0) borrow (0, 0, 1)
+
+node --check web/app.js
+Exit status 0.
+
+node --check web/i18n.js
+Exit status 0.
+
+python report/validation/measure.py
+Exit status 0. All three workloads satisfied their expected result counts.
+This rerun checks reproducibility. The final report retains its original samples
+in report/validation/measure.json.
+
+The supplied report PDF was compiled and checked separately. It includes
+35 black-and-white pages, three student IDs and 18 working contents links.
+The report's benchmark helper received import and whitespace formatting fixes
+for the repository-wide Ruff check. Its measurement logic is unchanged.
+
+This packaging pass did not repeat browser automation. Existing browser records
+remain attributed to their original runs. Hosted CI and release tags require
+confirmation in the team's GitHub repository.

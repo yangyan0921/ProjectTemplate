@@ -1,13 +1,24 @@
-# G6 acceptance results | 17 December 2026
-Windows 11, AMD64 family 25 model 80, Python 3.14.6, pytest 9.0.3, Ruff 0.15.1 and Chrome 158.0.8127.108. All data were synthetic.
+# AccessCatalog v2 verification
 
-| ID | Measure and threshold | Observation | Decision |
-|---|---|---|---|
-| NFR-P1 | 10,000 titles, 10 warmups, 100 single-hit searches, p95 <= 2 s | Service median 7.57 ms, rank 95 at 8.15 ms, max 8.41 ms | Pass for this workload |
-| NFR-A1 | All actions keyboard operable | Browser traversed second result, back, debt block, payment, hold pickup and return | Sample paths pass, full traversal pending |
-| NFR-A2 | Labels, status and recovery text, independent of colour | Blank, 121 characters and zero hits produced distinct text. 320px account had no horizontal overflow | Automation passed, assistive review pending |
-| NFR-U1 | At least 19/20 participant tasks completed | No participant sessions | Unmeasured |
-| NFR-R1 | No partial import or return | Two injected rejection paths rolled back | Pass for tested cases |
-| NFR-D1 | Avoid query and account request logging | Handler suppresses request logs, browser remains local | Source reviewed |
+The final report and report/validation record the supplied v2 build's local checks.
+All catalog data and accounts are synthetic. Measurements depend on the device and workload.
+The earlier [Week 10 verification](verification-w10.md) is retained.
 
-[40 pytest cases plus four subtests](../evidence/testslog.txt), [Chrome keyboard run](../evidence/browserlog.txt), [timings](../evidence/benchout.json), [finite model](../evidence/modellog.txt). Ruff and node --check web/app.js passed. The benchmark uses a single local service call per sample. Browser paint time, high fan-out queries and sustained load were outside the timing experiment.
+| Check | Observed result | Evidence |
+|---|---|---|
+| Python regression | 41 tests and 4 subtests passed | [pytest](../report/validation/pytest.txt) |
+| Keyboard and bilingual behavior | Selected recovery, focus, Chinese search and circulation paths passed | [Windows rerun](../report/validation/browser.txt) |
+| Automated accessibility | Five selected states returned no axe violations | [Supplied regression](../evidence/g6-accessibility.md) |
+| Model safety | 24 transitions preserved the specified invariants | [Model run](../report/validation/model.txt) |
+| Unique-hit search | Median 8.96 ms, p95 9.56 ms | [Samples](../report/validation/measure.json) |
+| 500 matches | Median 11.24 ms, p95 11.82 ms | Same samples |
+| 10,000 matches | Median 48.91 ms, p95 53.60 ms | Same samples |
+| Independent user acceptance | No participant outcomes supplied | [20-task protocol](acceptance.md) |
+
+Each workload uses 10 warmups and 100 timed search-service calls over 10,000 synthetic
+titles. Timings include loading and sorting records and exclude HTTP and browser rendering.
+Broad searches display up to 50 records. The archived 8.15 ms result belongs to Week 10.
+The Windows rerun and supplied macOS regression are distinct runs.
+
+These checks do not establish WCAG conformance, participant approval, hosted CI success
+or an existing release tag.

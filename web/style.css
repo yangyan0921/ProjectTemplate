@@ -1,14 +1,108 @@
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172b3a;background:#f7f9fa;line-height:1.55}
-*{box-sizing:border-box}body{margin:0}.shell{max-width:52rem;margin:auto;padding:1rem 1.5rem}
-header{background:#12334a;color:white;padding:1.2rem 0 1.5rem}header h1{font-size:2.3rem;margin:.1rem 0}.eyebrow{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}header p{margin:.2rem 0}
-main{padding-top:2rem;padding-bottom:3rem}form{background:white;border:1px solid #b7c4cc;border-radius:.55rem;padding:1.3rem}label{display:block;font-weight:700;font-size:1.15rem;margin-bottom:.55rem}.search-row{display:flex;gap:.6rem}.search-row input{flex:1;min-width:0;font:inherit;padding:.65rem;border:2px solid #647a89;border-radius:.3rem}button{font:inherit;border:2px solid #12334a;border-radius:.3rem;background:#12334a;color:white;padding:.55rem 1rem;cursor:pointer}button:hover{background:#244e68}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #d15a00;outline-offset:3px}.skip{position:absolute;left:-10000px;top:0;background:white;color:#12334a;padding:.5rem}.skip:focus{left:1rem;top:1rem;z-index:5}.hint{font-size:.93rem;color:#425866}#status{min-height:1.7em;font-weight:700}.error{color:#a22919}ol{padding-left:1.5rem}li{margin:.7rem 0}li button{display:block;width:100%;text-align:left;background:white;color:#12334a}li button:hover{background:#e8f0f4}dl{display:grid;grid-template-columns:minmax(8rem,10rem) 1fr;gap:.5rem 1rem}dt{font-weight:700}dd{margin:0}footer{border-top:1px solid #b7c4cc;color:#425866;font-size:.9rem}h2{margin-top:1.8rem}@media(max-width:35rem){.search-row{display:block}.search-row input,.search-row button{width:100%;margin-bottom:.6rem}dl{display:block}dt{margin-top:.7rem}}
-nav {margin:1rem 0 1.6rem} a{color:#174d6a} nav a {padding:.6rem 0}
-input,select {max-width:100%;font:inherit;padding:.55rem;border:2px solid #647a89;border-radius:.3rem}
-#auth input{width:100%}#auth label{margin-top:.6rem}
-button,select{margin:.25rem .2rem .25rem 0}
-:focus-visible, #feedback:focus, #detail-title:focus, #account:focus{outline:3px solid #ac4800;outline-offset:4px}
-#feedback{font-weight:700} #feedback:empty{display:none}
-#summary p,dd,h2,li button{overflow-wrap:anywhere}
-#summary h3{margin:1.25rem 0 .25rem}#summary p{margin:.35rem 0}
-#account{border-top:1px solid #b7c4cc;padding-top:1.4rem}
-[hidden]{display:none!important}
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+  --paper: #f7f9fa;
+  --panel: #fff;
+  --ink: #172b3a;
+  --muted: #425866;
+  --line: #647a89;
+  --button: #12334a;
+  --on-button: white;
+  --accent: #174d6a;
+  --focus: #ac4800;
+  --error: #a22919;
+  --ring: 3px;
+}
+html:lang(zh) { font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif }
+html[data-scale="125"] { font-size: 125% }
+html[data-scale="150"] { font-size: 150% }
+html[data-scale="175"] { font-size: 175% }
+html[data-scale="200"] { font-size: 200% }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #101c26;
+  --panel: #1a3040;
+  --ink: #f3f8fc;
+  --muted: #cadce9;
+  --line: #95b4c6;
+  --button: #b9e1ff;
+  --on-button: #102938;
+  --accent: #a0d9ff;
+  --focus: #ffcf80;
+  --error: #ffbaba;
+}
+html[data-theme="contrast"] {
+  color-scheme: dark;
+  --paper: black;
+  --panel: black;
+  --ink: white;
+  --muted: white;
+  --line: white;
+  --button: white;
+  --on-button: black;
+  --accent: #ff0;
+  --focus: #0ff;
+  --error: #ff0;
+}
+.strong { --ring: 6px }
+.spacing { letter-spacing: .12em; word-spacing: .16em; line-height: 1.85 }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.55; overflow-wrap: anywhere }
+.shell { max-width: 52rem; margin: auto; padding: 1rem clamp(12px, 4vw, 1.5rem) }
+header { background: #12334a; color: white; padding-block: 1rem; --focus: #ffcb85 }
+[data-theme="contrast"] header { background: black; border-bottom: 2px solid; --focus: cyan }
+header h1 { font-size: clamp(1.4rem, 6vw, 2.3rem); margin: .15rem 0 }
+header p { margin: .2rem 0 }
+.eyebrow { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem }
+.top-row, .language, .search-row { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap }
+.top-row { justify-content: space-between }
+.language label { font-size: 1rem; margin: 0 }
+header button, header select { border-color: white }
+nav { margin: 1rem 0 1.6rem }
+a { color: var(--accent); text-underline-offset: .2em }
+nav a { display: inline-block; padding-block: .4rem }
+.skip { position: absolute; left: -10000px; background: var(--panel); padding: .5rem }
+.skip:focus { left: 1rem; top: 1rem; z-index: 5 }
+form, dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: .6rem; padding: clamp(12px, 4vw, 1.3rem) }
+label { display: block; font-weight: 650; font-size: 1.1rem; margin-bottom: .55rem }
+button, input, select {
+  max-width: 100%; min-width: 0; font: inherit; letter-spacing: inherit; word-spacing: inherit;
+  color: var(--ink); background: var(--panel); border: 2px solid var(--line);
+  border-radius: .35rem; padding: .55rem; margin-block: .25rem;
+}
+button { color: var(--on-button); background: var(--button); cursor: pointer; padding-inline: .85rem; overflow-wrap: anywhere }
+button:hover { text-decoration: underline; text-underline-offset: .2em }
+.search-row input { flex: 1 1 14rem }
+#auth input { width: 100% }
+#auth label, dialog label { margin-top: .7rem }
+[aria-invalid="true"] { border: 3px dashed var(--error) }
+:focus-visible, [tabindex="-1"]:focus { outline: var(--ring) solid var(--focus); outline-offset: 3px }
+.hint { font-size: .95rem; color: var(--muted) }
+[role="status"] { font-weight: 650 }
+[role="status"]:empty { margin: 0 }
+.error { color: var(--error); border-inline-start: .25rem solid; padding-inline-start: .6rem }
+ol { padding-left: 1.5rem }
+li { margin: .7rem 0 }
+li button { display: block; width: 100%; text-align: start; background: var(--panel); color: var(--ink) }
+dl { display: grid; grid-template-columns: minmax(0, 32%) minmax(0, 1fr); gap: .5rem 1rem }
+dt { font-weight: 700 }
+dd { margin: 0 }
+h2 { margin-top: 1.8rem }
+#account, footer { border-top: 1px solid var(--line); padding-top: 1.4rem }
+footer { font-size: .95rem; color: var(--muted) }
+#summary p { margin: .4rem 0 }
+dialog { width: min(26rem, 94vw); max-height: 90dvh; overflow: auto; overscroll-behavior: contain }
+dialog::backdrop { background: #051627aa }
+dialog h2 { margin: 0; font-size: 1.25rem }
+dialog input { width: 1.1rem; height: 1.1rem; vertical-align: middle }
+dialog select { width: 100% }
+[hidden] { display: none !important }
+@media (max-width: 35rem) {
+  dl { display: block }
+  dt { margin-top: .75rem }
+  .search-row button { width: 100% }
+}
+@media (forced-colors: active) {
+  :root, header, [data-theme="contrast"] header { --focus: Highlight }
+  button, select, input { border-color: ButtonText }
+}

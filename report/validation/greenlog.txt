@@ -1,0 +1,5 @@
+.................                                                        [100%]
+17 passed in 0.08s
+
+--- Explanatory note (Green) ---
+All 17 tests passed in 0.08 s after implementing fines, debt blocking, and quantity and date validation.

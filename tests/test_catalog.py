@@ -31,6 +31,16 @@ class CatalogTests(unittest.TestCase):
     def test_unicode_normalization(self):
         self.assertEqual(self.catalog.search("ＡＣＣＥＳＳＩＢＬＥ")[0][0].id, "B001")
 
+    def test_chinese_search_and_original_fields(self):
+        results, total = self.catalog.search("无障碍")
+        self.assertEqual(total, 2)
+        self.assertEqual([book.id for book in results], ["B001", "B004"])
+        self.assertEqual(self.catalog.search("计算机科学")[1], 2)
+        book = self.catalog.search("数据库")[0][0].public()
+        self.assertEqual(book["title"], "Database Systems")
+        self.assertEqual(book["title_zh"], "数据库系统")
+        self.assertEqual(book["subject_zh"], "计算机科学")
+
     def test_empty_and_long_query(self):
         with self.assertRaises(EmptyQuery):
             self.catalog.search("  ")

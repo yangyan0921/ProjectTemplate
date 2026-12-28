@@ -1,0 +1,13 @@
+PASS language persistence, Chinese title search, status and in-place detail translation
+PASS skip link, blank/absent/overlong recovery, second-result focus restoration
+PASS axe search validation
+PASS Alt letters, number row, Option symbol events, preference migration and opt-out
+PASS axe dark settings
+PASS axe contrast settings
+PASS axe 200% detail
+PASS retry, forced colors layout, focus and 320px reflow
+PASS late return and CNY 62 block
+PASS axe borrowed
+PASS staff overdue report, settlement and successful retry
+PASS FIFO hold notice and collection, 320px account width, no page errors
+Browser 159.0.8154.113

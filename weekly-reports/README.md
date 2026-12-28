@@ -1,6 +1,6 @@
-# G6 | Weeks 1–10
+# G6 | Weeks 1–12
 
-WR01–WR09 were reconstructed in Week 10 from local evidence. WR10 records current measurements. No historical dates, participant results, meeting approvals or previous submissions are inferred. Weeks 11 and 12 are pending.
+WR01–WR09 were reconstructed in Week 10 from local evidence. WR10 preserves that build's measurements. WR11 and WR12 were assembled from the current v2 package, the final report and local validation records. They document delivery policies and presentation preparation. Actual presentation outcomes, approved speaker assignments and the GitHub release tag require team confirmation.
 
 | File | Topic | Primary evidence |
 |---|---|---|
@@ -14,3 +14,5 @@ WR01–WR09 were reconstructed in Week 10 from local evidence. WR10 records curr
 | [WR08](WR08.md) | Test design and TDD | [docs/test-design.md](../docs/test-design.md) |
 | [WR09](WR09.md) | Safety property and failure recovery | [docs/formal.md](../docs/formal.md) |
 | [WR10](WR10.md) | Size, effort and delivery measures | [docs/metrics-estimate.md](../docs/metrics-estimate.md) |
+| [WR11](WR11.md) | Risks, EVA, CI and responsibility | [RMMM and ethics](../docs/rmmm-ethics.md) · [DevOps](../docs/devops.md) |
+| [WR12](WR12.md) | Final package, checklist and talk preparation | [Final report](../report/main.pdf) · [Local checks](../evidence/upload-checks.txt) |

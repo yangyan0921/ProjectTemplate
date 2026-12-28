@@ -1,8 +1,33 @@
-# Policy TDD transcript | 17 December 2026
-Scope is the independent policy module. Command for each phase was python -m pytest -q --tb=line -p no:cacheprovider tests/test_policy.py.
+# G6 circulation policy TDD transcript
 
-1. **Red.** The test file was written first. Temporary stubs returned zero charge, allowed every balance and passed raw dates and quantities through. [12 failed and 5 passed](../evidence/red-summary.txt). For instance balance 51 incorrectly passed and two copies ten days late cost zero.
-2. **Green.** Introduced the strict comparison, capped per-copy calculation, integer checks and ISO parser. [17 passed](../evidence/greenlog.txt).
-3. **Refactor.** Moved the rate, cap, threshold and duration into named constants. [17 passed](../evidence/refactorlog.txt).
+[Acceptance checklist](acceptance.md) · [Verification results](verification.md)
 
-The final repository contains the final policy and its tests. The text files capture local test output. They do not represent three historical commits.
+**Date**　17 December 2026
+
+This transcript covers test-driven development (TDD) of the independent [circulation policy module](../policy.py). All three phases ran the same [policy tests](../tests/test_policy.py).
+
+```sh
+python -m pytest -q --tb=line -p no:cacheprovider tests/test_policy.py
+```
+
+| Phase | Passed | Failed | Time | Log |
+|---|---:|---:|---:|---|
+| Red | 5 | 12 | 0.08 s | [Failure summary](../evidence/red-summary.txt) |
+| Green | 17 | 0 | 0.08 s | [Passing run](../evidence/greenlog.txt) |
+| Refactor | 17 | 0 | 0.06 s | [Regression run](../evidence/refactorlog.txt) |
+
+## 1. Red
+
+The tests were written first. Temporary stubs charged zero, allowed borrowing at any balance and passed dates and quantities through unchecked. For example, a reader owing CNY 51 could still borrow, and two copies returned 10 days late incurred CNY 0 instead of the expected CNY 20.
+
+## 2. Green
+
+Borrowing now pauses when debt exceeds CNY 50. Late fees are calculated and capped per copy. After adding integer quantity checks and ISO date parsing, all 17 tests passed.
+
+## 3. Refactor
+
+The daily rate, per-copy cap, debt threshold and loan duration were moved into named constants. All 17 tests passed again.
+
+## Scope of evidence
+
+The project contains the final implementation and tests. Each log preserves the local test output followed by a separate explanatory note. These logs do not establish three separate Git commits.

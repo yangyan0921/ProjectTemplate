@@ -1,0 +1,4 @@
+24 transitions checked. Conservation and debt guard hold.
+(62, 1, 0) borrow (62, 1, 0)
+(62, 1, 0) pay (0, 1, 0)
+(0, 1, 0) borrow (0, 0, 1)

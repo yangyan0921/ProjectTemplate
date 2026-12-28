@@ -1,0 +1,5 @@
+.................                                                        [100%]
+17 passed in 0.06s
+
+--- Explanatory note (Refactor) ---
+All 17 tests still passed in 0.06 s after extracting named constants for the daily rate, per-copy cap, debt threshold and loan duration.

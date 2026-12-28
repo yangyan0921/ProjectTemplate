@@ -1,0 +1,664 @@
+%% G6 final project manuscript based on the supplied Elsevier preprint outline.
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{array}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\noteBox}[1]{\par\medskip\noindent #1\par\medskip}
+\newcommand{\capline}[2]{\par{\small\textit{#1.} #2\par}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\raggedbottom
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\biboptions{round,authoryear}
+\bibliographystyle{elsarticle-harv}
+\journal{BJUT TFSE}
+\date{Fall 2026}
+\myfooter[C]{BJUT \quad Theoretical Foundations of Software Engineering \quad Fall 2026}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=1.5em
+
+\begin{document}
+\begin{frontmatter}
+\title{AccessCatalog: An Accessibility-First Campus Library Catalog}
+\author{\texorpdfstring{\shortstack{Group G6\\[5pt]
+  S202588071 \qquad S202688286 \qquad S202688279\\[5pt]
+  \small\itshape Beijing University of Technology, Beijing, China}}{Group G6}}
+
+\begin{abstract}
+A reader who returns from a book record needs to find the same item again. A reader who cannot borrow an available book needs to know what action will resolve the problem. We developed AccessCatalog, a bilingual campus library application that connects these interactions to loans, reservations and librarian decisions. We evaluated version 2 with isolated policy and database tests, a finite-state model, browser automation and three search workloads over 10,000 synthetic titles. All 41 Python tests and four subtests passed. Keyboard checks recovered the selected result after a language switch, retried an interrupted search and completed a loan after a librarian cleared a CNY~62 balance. The model preserved its inventory and debt invariants in all 24 transitions. Across 100 measured requests per workload, the 95th percentile of service time rose from 9.56\,ms for a unique match to 53.60\,ms when every title matched. Five interface states passed the selected automated accessibility rules. A 20-task participant protocol specifies the remaining evaluation of independent use and screen-reader announcements.
+\end{abstract}
+\begin{keyword}
+Library catalog \sep keyboard navigation \sep bilingual retrieval \sep software testing \sep accessibility \sep circulation policy
+\end{keyword}
+\end{frontmatter}
+
+\clearpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\section{Introduction and product vision}
+\label{sec:intro}
+This report assembles the G6 team project for the Fall 2026 Theoretical Foundations of Software Engineering course. Sections 1--12 follow the project milestones from product vision to operations. Section 13 gives the implementation and demonstration, followed by the conclusions and the Week 12 appendices.
+\subsection{Problem and opportunity}
+Mei opens the second of two search results. She switches the interface to Chinese to check the availability message, then goes back to compare the books. If the application sends focus to the search field, she must traverse the controls and locate her place again. The cost grows with the list. Following the product perspective of \citet{sommerville2019}, we define success through the reader's ability to resume the task.
+\subsection{Product vision}
+BJUT students who use a keyboard or screen reader should be able to find and borrow a book independently.
+AccessCatalog lets readers search by title, author, subject or ISBN and read the number of copies available to them.
+Opening a record and returning to the list preserves the reader's place.
+When all copies are on loan or reserved, readers can join a queue and receive a pickup notice.
+When a query or loan fails, the interface explains the cause and gives a next action.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.96\linewidth]{results.png}
+\caption{The demo search for \emph{accessibility} returns two titles. After leaving the second record with Escape, focus returns to its button. Both labels include copy counts.}\label{fig:f1}\end{figure}
+
+\subsection{Scope and success measures}
+G6 shares the campus circulation functions of G1. Its distinguishing work is measurable search performance, text feedback, adjustable presentation and keyboard recovery. Course reserve lists, inter-library shipments, equipment deposits, digital licence seats and a dedicated compliance console belong to other group themes. The demonstration uses synthetic records, local settlement and pickup notices in the account.
+
+A shelf count alone cannot tell a reader why a loan failed. A copy on the shelf may be reserved for another patron. A different title may have four free copies while the user's balance blocks a new loan. These cases require different guidance. The first reader needs a queue or pickup option. The second needs a way to settle the balance.
+
+Success has three tests. The search service should meet its time budget, the interface should preserve position and explain errors, and a reader should be able to complete a task independently. Section~\ref{sec:tests} separates automated results from the human evaluation that remains open.
+
+
+\section{Process choice}
+\subsection{Two feedback cycles}
+A one-character change from \(>\) to \(\geq\) can block a reader who owes exactly CNY~50. A small policy test catches that mistake. A lost focus target after a language change becomes visible only when a browser follows the whole interaction. The process therefore pairs policy tests with a repeatable keyboard path.
+
+The two-week iteration plan in \texttt{docs/process.md} connects product tasks to Pressman's framework~\citep{pressman2010}. Each increment ends with a reader task and a failure case. This is a process design. The project files do not give dates for individual sprint reviews.
+\begin{table}[H]\centering\small\caption{Mapping Scrum activities to engineering work products}
+\par\smallskip\begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.23\linewidth}LL@{}}\toprule
+\textbf{Scrum activity or artifact} & \textbf{Pressman activity} & \textbf{Product evidence}\\\midrule
+Refine backlog & Communication & Reader and librarian stories in srs.md\\
+Plan sprint & Planning & Choose a thin search-to-borrow path and one blocking case\\
+Sketch flow & Modeling & Queue states in requirements-model.md\\
+Implement increment & Construction & pytest and browser checks\\
+Review increment & Deployment & Fresh training database and demo script\\
+\bottomrule\end{tabularx}\endgroup\par\end{table}
+
+\subsection{How the second version changed the work}
+The first search path established ranking and focus restoration. Version 2 adds a second language, adjustable typography, shortcut settings and retry. Each addition introduces a failure that an API test could miss. Replacing a button while translating its label would lose the element saved for Back. The browser now retains the control and changes its text.
+
+The earlier preference format stored a disabled shortcut flag on the first visit. The new format distinguishes a migrated default from a later explicit opt-out. The browser check loads an old preference, exercises the shortcuts, disables them and reloads the page to confirm that the choice persists.
+
+\subsection{Definition of done}
+A change needs a requirement ID, a passing example, a relevant failure case and a reproducible check. Navigation changes also need a keyboard walkthrough. A failed stock invariant blocks release. Unmeasured usability outcomes stay open even when automation passes. Appendix~\ref{app:weeks} maps the available weekly evidence to this report.
+
+
+\section{Requirements engineering}
+Mei navigates by keyboard and screen reader. Jun uses magnification and needs clear focus and short error text. Both are design personas. A librarian needs aggregate circulation information, while a patron expects private loans. Separate role views resolve the conflict.
+
+\begin{table}[H]\centering\small\caption{Functional requirements and observable outcomes}
+\par\smallskip\begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.12\linewidth}P{.34\linewidth}L@{}}\toprule
+\textbf{ID} & \textbf{Required behaviour} & \textbf{Acceptance example}\\\midrule
+FR-01 & Search title, author, subject or ISBN & Trim, normalize NFKC and case-fold input\\
+FR-02 & Stable text results & Exact title, prefix, then other matches, ties by normalized title and ID\\
+FR-03 & Read a record & B002 shows zero of two free\\
+FR-04 & Distinguish validation, empty result, missing record and failure & 400, 200, 404 and 503 respectively, with recovery text\\
+FR-05 & Support keyboard navigation & Back restores the selected button\\
+FR-06 & Report counts and changes in text & Polite status and quantity, including held copies\\
+FR-07 & Staff import and update & A bad row rolls back the batch\\
+FR-08 & Patron registration and role separation & Public registration always creates a patron\\
+FR-09 & Borrow and return & Reject debt above CNY 50, accept 50 subject to stock, charge overdue returns once\\
+FR-10 & Queue holds and notify & Oldest waiter receives the first available copy\\
+FR-11 & Staff reports and settlement & Staff see overdue loans, amounts due and hold totals\\
+\bottomrule\end{tabularx}\endgroup\par\end{table}
+
+
+\subsection{Must-have user stories}
+
+\textbf{US-01.} As a keyboard user, I need to know how many items I must navigate. Searching for \emph{accessibility} yields two hits.
+
+\textbf{US-02.} As a reader using magnification, I want to correct a mistake where I made it. A blank query returns focus to the field and tells me what to enter.
+
+\textbf{US-03.} As a patron, I want to plan my return. When I borrow B005 today, I see a due date 14 days later.
+
+\textbf{US-04.} As a waiting patron, I want my place protected. After a return, another reader cannot take my reserved copy.
+
+\textbf{US-05.} As a librarian, I need to resolve blocks. After recording full settlement, I see the balance disappear and the reader can retry.
+
+\subsection{Non-functional requirements and priorities}
+NFR-P1 budgets two seconds at p95 for a unique-hit search. NFR-A1 requires keyboard access, including returning to the selected record. NFR-A2 requires readable counts and explicit repair actions. NFR-U1 sets a threshold of 19 independent completions in 20 participant tasks. The integrity and privacy requirements cover transaction rollback and suppression of query logs.
+
+All eleven behaviours are required (Must). A separate subject filter is desirable (Should). Spelling suggestions are optional (Could). External payments and campus single sign-on are excluded from this release (Won't).
+FR-01 and FR-06 also apply when the reader switches languages. The quality criteria in Section~\ref{sec:tests} cover timing, keyboard access, feedback, independent use, rollback and privacy.
+
+\section{Requirements modeling}
+\subsection{Use case UC-01. Find and compare a record}
+A visitor enters \emph{accessibility}, checks the count, opens the second record and reviews the author, ISBN and stock. Focus moves to the heading. Back restores the saved button. A failed request offers retry, while a successful search with zero matches invites a revised query. Neither outcome changes a loan.
+
+\subsection{Class--responsibility--collaborator model and stock states}
+\begin{table}[H]\centering\small\caption{Component responsibilities and collaborators}
+\par\smallskip\begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.24\linewidth}P{.31\linewidth}L@{}}\toprule
+\textbf{Class or component} & \textbf{Responsibility} & \textbf{Collaborators}\\\midrule
+Record & Present title and free versus reserved stock & Catalog, app.js\\
+Catalog & Validate imports and rank results & SQLite, Desk\\
+Desk & Authenticate, enforce roles, own transactions & policy, Catalog\\
+Handler & Map sessions and payloads to operations & Desk, browser\\
+\bottomrule\end{tabularx}\endgroup\par\end{table}
+
+\begin{table}[H]\centering\small\caption{State changes for one physical copy}
+\par\smallskip\begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.20\linewidth}LP{.25\linewidth}@{}}\toprule
+\textbf{From} & \textbf{Action} & \textbf{To}\\\midrule
+Free & Eligible checkout & Loaned\\
+Loaned & Return without / with waiter & Free / Reserved\\
+Reserved & Owner collects & Loaned\\
+Reserved & Cancel with / without successor & Reserved / Free\\
+\bottomrule\end{tabularx}\endgroup\par\end{table}
+
+The table models a single unit. The database stores quantities per title. A ready hold claims one shelf copy, while a waiting hold claims none. If Mei cancels a ready hold for the only copy of B005 and Sam is next in line, Sam receives the claim. Everyone else still sees zero copies free.
+\subsection{Epics, features and story traceability}
+The discovery epic contains search, record details and keyboard recovery (F1--F2). The circulation epic covers import protection, account-bound loans and queue allocation (F3--F5). The staff operations epic covers settlement and retry (F6).
+
+\begin{table}[H]\centering\small\caption{Epics, stories and acceptance checks}
+\par\smallskip\begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.24\linewidth}P{.31\linewidth}L@{}}\toprule
+\textbf{Feature} & \textbf{Requirement and story} & \textbf{Check}\\\midrule
+F1 Find a title & FR-01 to FR-03, US-01 & Search accessibility and open the second record\\
+F2 Recover by keyboard & FR-04 to FR-06, US-02 & Correct empty input and restore focus on Back\\
+F3 Maintain stock & FR-07, staff & Reject an import touching an active loan\\
+F4 Issue and return & FR-08 and FR-09, US-03 & Register, borrow and check the 14-day due date\\
+F5 Reserve a copy & FR-10, US-04 & Return B005 and allow only the first waiter to collect\\
+F6 Settle debt & FR-11, US-05 & Refuse at CNY 62 and allow retry after settlement\\
+\bottomrule\end{tabularx}\endgroup\par\end{table}
+
+
+
+\section{Design and implementation}
+Following information hiding~\citep{parnas1972}, the loan policy isolates values that can change independently of the interface.
+\subsection{Policy boundary and validation}
+The service assigns the issue date and a due date 14 days later. For a full return of \(n\) copies, let \(d\) be the signed number of calendar days after the due date. At CNY~1 per copy per day, the posted charge is
+\[
+  F(n,d)= n \min\{50,\max(0,d)\},\qquad n\in\{1,2,3\}.
+\]
+The cap applies to each copy. A balance strictly above CNY~50 pauses new loans, including pickup. It never prevents a return. A librarian records full settlement locally.
+
+\begin{table}[H]\centering\small\caption{Rejected inputs and recovery actions}
+\par\smallskip\begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.23\linewidth}LL@{}}\toprule
+\textbf{Boundary} & \textbf{Reject} & \textbf{Repair}\\\midrule
+Query & Empty or normalized length above 120 & Enter a term of 1 to 120 characters\\
+Copies & Boolean, fractional, missing or outside 1 to 3 & Select a whole quantity\\
+Return & Wrong user, closed loan or partial quantity & Use the current account's active loan button\\
+Calendar & Invalid ISO date or return before issue & Check the server clock\\
+Import & Duplicate ID, missing field, inconsistent stock or active circulation & Correct the numbered row or finish the active loan\\
+\bottomrule\end{tabularx}\endgroup\par\end{table}
+
+
+Issue and return dates come from the service clock. The test clock is injected. SQL transactions cover inventory, loan, balance and queue effects. In-app notification rows are written in the same transaction. An external mail adapter would need a separate retry queue.
+\subsection{Search and language design}
+The catalog applies Unicode NFKC normalization, trims whitespace and case-folds search text. It matches literal substrings in four fields. The percent sign therefore has no wildcard meaning. A small dictionary maps five demo titles and three subjects to Chinese. The query also checks those aliases, including for records imported before localization. Unmapped records retain their original labels.
+
+Exact titles in either language outrank prefixes, followed by other matches. Normalized original title and record ID break ties. The service returns the total count and at most 50 rows. Section~\ref{sec:perf} measures the cost of sorting the entire match set before applying that limit.
+
+\subsection{Stale responses and recovery}
+Each new search or detail request increments a generation counter. A response may update the view only when its generation is still current. This prevents a delayed result from replacing the reader's newer selection. A blank field receives focus and an invalid-state attribute. For 121 characters the user learns that one must be removed. A failed search keeps the query available for retry.
+
+
+\subsection{Keyboard navigation and display preferences}
+The language selector changes text in existing controls. A URL preference takes priority over the saved language, then the browser locale supplies a default. The document language follows the selected interface. The original title remains visible in Chinese record details, so readers can compare the display with a course reading list.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.82\linewidth]{record.png}
+\caption{The same record in Chinese. The original title, ISBN and four-copy count remain available. The heading receives focus when the record opens.}\label{fig:f2}\end{figure}
+
+\medskip
+\textbf{Keyboard paths.} Tab and Shift+Tab move between native controls. Enter opens a record. Escape returns from details or closes the settings dialog. Focus returns to the control that opened it.
+
+Alt on Windows or Option on macOS combines with S or 1 for search, A or 2 for settings, and L or 3 for the account. A user can turn shortcuts off if they conflict with assistive software.
+
+\textbf{Display choices.} Five text sizes span 100\% to 200\%. Standard, dark and high-contrast modes can be combined with wider spacing and a stronger outline. Local storage retains preferences when available. Restoring defaults resets the text size to 100\%.
+
+\textbf{Remaining check.} A successful focus assertion cannot establish the sequence of words heard through a screen reader.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.43\linewidth]{preferences.png}
+\caption{High-contrast settings with the stronger keyboard focus outline enabled.}\label{fig:f3}
+\end{figure}
+\section{Architecture and deployment}
+\subsection{A modular application with one store}
+The browser sends JSON requests to a Python HTTP handler on the loopback interface. Catalog owns bibliographic data and Desk owns circulation. Both operate on the same SQLite file. The local command line can import records and provision staff.
+
+\begin{figure}[htbp]\centering\small
+\fbox{\strut Browser}\(\ \longrightarrow\ \)\fbox{\strut HTTP handler}\(\ \longrightarrow\ \)\fbox{\strut Catalog or Desk}\(\ \longrightarrow\ \)\fbox{\strut SQLite}\\[7pt]
+\(\text{Staff CLI}\longrightarrow\text{Catalog or Desk}\qquad\text{Desk}\longrightarrow\text{Loan policy}\)
+\caption{The web and command-line paths share domain rules. The independent policy module has no browser or database dependency.}\label{fig:f4}\end{figure}
+
+\subsection{Public queries and authenticated changes}
+\begin{table}[H]\centering\small\caption{Application entry points}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}P{.34\linewidth}L@{}}\toprule
+\textbf{Entry point}&\textbf{Contract}\\\midrule
+\texttt{GET /api/search?q=...}&Return the submitted query, total and ranked records. Empty input returns 400. A query with no hits returns 200.\\
+\texttt{GET /api/records/\{id\}}&Return one public record including available and reserved copies. An unknown ID returns 404.\\
+\texttt{POST /api/desk}&Register, sign in, inspect the account or perform an authorized change. The response includes current account data and feedback.\\
+Staff CLI & Validate a JSON batch and check librarian privileges before import. Provisioning a new librarian requires local machine access.\\
+\bottomrule\end{tabularx}\par}\end{table}
+
+
+\subsection{Why the transaction boundary matters}
+When a patron returns a copy, the application closes the loan, posts a charge, increments stock, allocates ready holds and writes notices. All changes must survive together. Splitting stock and notifications into separate services would introduce a gap in which one could succeed while the other failed. A local transaction avoids that coordination cost for a single library desk~\citep{soldani2018}.
+
+The database has five tables. Users and records are the parents of loans and holds. Notices refer to a user. Foreign keys are enabled for each connection, and a unique user--book pair prevents duplicate holds. A write transaction takes the lock before checking stock. In a race for one copy, the second writer therefore evaluates the state left by the first.
+
+\subsection{Two architectural quality scenarios}
+\textbf{Responsiveness.} A reader submits a query against 10,000 titles on a warmed local service. The catalog returns a ranked list and an exact total. The target is a 95th percentile of at most two seconds for 100 unique-hit queries. Section~\ref{sec:perf} reports timings for this case and two broader workloads.
+
+\textbf{Inventory integrity.} Two eligible patrons request the last available copy concurrently. The service serializes their write transactions. The acceptance criterion is exactly one successful loan, zero remaining shelf copies and a recoverable refusal for the other patron. The concurrent-checkout test exercises this scenario.
+
+\subsection{Limits of the deployment}
+A multithreaded HTTP server can receive simultaneous requests, but SQLite serializes writes. A production decision would need measurements of lock waits under concurrent circulation, queue growth and browser response time. A separate mail service would also need persistent delivery and retry records.
+
+\section{Security and privacy}
+The machine owner may provision staff with the local CLI. Ordinary users operate through the loopback web service. A database owner has direct file access. This boundary is appropriate for a classroom demonstration.
+\subsection{Role boundaries}
+A visitor may search and register as a patron. A patron can borrow, return, queue, cancel and inspect personal notices. A librarian sees overdue loans, balances and queue totals and can record a settlement. The server derives the acting identity from a session. An account name in a settlement request identifies the target patron.
+
+\begin{table}[H]\centering\small\caption{Threats, controls and residual risks}
+\par\smallskip\begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.23\linewidth}LL@{}}\toprule
+\textbf{Threat} & \textbf{Control} & \textbf{Residual risk}\\\midrule
+Reader sees another account & Server picks identity from the session & Shared browser left signed in\\
+Public registration grants staff & Role assigned by server, staff only via CLI & Machine owner is trusted\\
+Password disclosure & PBKDF2 with SHA-256, 600,000 rounds, random 16-byte salt & Demo password intentionally shared\\
+SQL or markup in fields & Bound parameters, textContent and CSP & Imported text can still mislead\\
+Cross-site requests & SameSite Strict, JSON plus custom header, no CORS grant & Local host needs hardening for public use\\
+Reading history & No request-line logging, no-store responses & GET requests remain visible to local tooling\\
+Duplicate return & Owner, quantity and open-state checks in one write transaction & Lost replies require an account refresh\\
+\bottomrule\end{tabularx}\endgroup\par\end{table}
+
+\subsection{A session from sign-in to logout}
+The service compares a salted password digest and issues a fresh random session identifier. It stores the session in memory for 30 minutes. The browser receives an HttpOnly cookie with SameSite set to Strict. Logout removes the entry and clears the cookie. The handler requires JSON and the application header on desk requests and limits their bodies to 8,192 bytes.
+
+The live-session test registers a patron and checks that settlement returns 403. It also checks an invalid quantity, a valid loan and return, logout and the staff view. A request without the expected application header is rejected. These checks exercise the boundary between an authenticated identity and permission to perform a specific action.
+
+\subsection{Privacy on a shared device}
+A reading query can disclose an interest or a personal concern. The server suppresses request-line logging, yet query text can still be visible to local tools. Display preferences persist in the browser across sign-outs. A demonstration should use synthetic accounts and restore the preferred display before handing the computer to another reader. A real deployment would need transport security, retention rules, rate limits and a review of staff access.
+
+
+\section{Quality assurance and review}
+The review combines code inspection, reproducible test cases and a follow-up browser run. The issue register distinguishes fixes confirmed on specific paths from open usability questions. It does not claim a signed human review meeting.
+\begin{table}[H]\centering\small\caption{Technical review findings and disposition}
+\par\smallskip\begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.21\linewidth}P{.21\linewidth}LP{.16\linewidth}@{}}\toprule
+\textbf{Finding} & \textbf{Impact} & \textbf{Change and evidence} & \textbf{Status}\\\midrule
+Q1 Back selected the first result & Lost place for keyboard readers & Save trigger and focus it. Browser check returns to result two & Fixed in automated path\\
+Q2 An import could reset loan stock & An active copy could be lent twice & Reject active IDs. test\_\allowbreak{}rollback\_\allowbreak{}after\_\allowbreak{}first\_\allowbreak{}write checks the whole batch & Fixed\\
+Q3 Shelf count included pickup allocations & Another reader could see a reserved copy as free & Subtract ready holds in both views. test\_\allowbreak{}fifo\_\allowbreak{}and\_\allowbreak{}cancel checks the label & Fixed\\
+Q4 Native length clipping hid the repair action & Overlong queries had no explanation & Send 121 characters and check the guidance in Chrome & Fixed\\
+Q5 Actual announcement order is unknown & Screen-reader users may miss status & Execute T20 with an assistive technology user & Open\\
+\bottomrule\end{tabularx}\endgroup\par\end{table}
+
+\subsection{An additional v2 regression}
+The regression record in \texttt{evidence/g6-accessibility.md} describes a blank query that originally left the invalid-state attribute absent. The fix marks the input as invalid, associates the repair text and restores focus. Editing the query removes the error state. The browser script checks that the attribute is set to true after a blank submission.
+
+\subsection{Reviewing the two failure paths}
+An import test changes the first title in a batch and then attempts to overwrite a fifth title with an open loan. The reviewer checks that the first title kept its original value. Looking only at the rejected fifth row would miss a partial write.
+
+A second test aborts notice insertion after a return has started. It checks three consequences together. The original loan is still open, shelf stock is still zero and the waiting hold has not become ready. A successful retest must cover all three observations.
+
+\subsection{Human technical review and follow-up}
+The highest-priority open item is Q5. A facilitator should ask a reader to repeat a search in both languages, open a record and return. The observer should record which words are spoken, whether a repeated count is announced, and where focus lands. Record participant consent and use a pseudonymous code in the issue log.
+
+
+\section{Testing strategy and results}\label{sec:tests}
+\subsection{From a policy rule to a browser outcome}
+The Python suite separates policy calculations, catalog queries, SQLite transactions, HTTP response mapping and a live cookie session. Each test uses isolated data. The browser suite then runs the reader and staff workflows against a temporary demo database.
+
+\noteBox{\textbf{v2 regression run.} The suite ran on Windows 11 with Python 3.14.6 and Chrome 159.0.8154.113. The Python suite passed 41 cases and four subtests. Ruff passed, as did syntax checks for both JavaScript files. The earlier 40-case log predates the Chinese search regression test.}
+
+\subsection{Black-box cases and expected outcomes}
+\begin{table}[H]\centering\small\caption{Equivalence classes and boundary tests}
+\par\smallskip\begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.23\linewidth}LL@{}}\toprule
+\textbf{Class} & \textbf{Input} & \textbf{Oracle}\\\midrule
+Early / on time & -1 / 0 days & CNY 0\\
+Typical & 10 days \(\times\) 2 & CNY 20\\
+Cap & 80 days \(\times\) 2 & CNY 100\\
+Boundary & Balance 49 / 50 / 51 & Permit / permit / block with stock\\
+Invalid & true, 0, -1, 1.5, 4 or text & Reject before mutation\\
+Last copy & Two simultaneous requests & Exactly one succeeds\\
+Fault & Abort notice insertion & Loan, queue and stock all unchanged\\
+\bottomrule\end{tabularx}\endgroup\par\end{table}
+
+\subsection{Test-driven development of the fine policy}
+The three policy runs used the same 17 cases. A stub that allowed all balances and returned zero for every charge produced a useful failure. A balance of 51 was accepted and a two-copy loan ten days late cost zero instead of CNY~20.
+
+\begin{table}[H]\centering\small\caption{Fine-policy test-driven development transcript}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}P{.17\linewidth}rrL@{}}\toprule
+\textbf{Phase}&\textbf{Passed}&\textbf{Failed}&\textbf{Change and evidence file}\\\midrule
+Red&5&12&Temporary stubs expose wrong results. \texttt{red-summary.txt}\\
+Green&17&0&Implement the strict limit, per-copy fee and input checks. \texttt{greenlog.txt}\\
+Refactor&17&0&Extract the limit, rate, cap and duration into constants. \texttt{refactorlog.txt}\\
+\bottomrule\end{tabularx}\par}\end{table}
+
+The logs in \texttt{evidence/} establish test outcomes across the three phases. They provide no basis for dating individual commits. The complete policy run is reproducible with \texttt{python -m pytest -q tests/test\_policy.py}.
+
+\subsection{White-box coverage targets}
+The checkout method contains three rejection decisions, giving \(V(G)=4\) under the convention in Section~11. The integration test first attempts checkout at CNY~62 and verifies that the account and stock are unchanged. It then records full settlement, repeats the request and verifies the successful issue.
+For checkout, exercise each early exit separately. Use an excessive balance, an unready hold and a request exceeding the unreserved stock. A fourth path reaches the update and loan insertion. This is a path design, with no claim of measured branch coverage.
+
+
+\subsection{G6 acceptance matrix}
+The product measures combine a timing target, observable interaction outcomes, integrity checks and a participant criterion. The accessibility review uses selected rules associated with WCAG~2.2 and earlier levels~\citep{wcag22}.
+
+\begin{table}[H]\centering\small\caption{G6 acceptance measures and v2 observations}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}P{.14\linewidth}P{.30\linewidth}LP{.17\linewidth}@{}}\toprule
+\textbf{ID}&\textbf{Target}&\textbf{Observation in v2}&\textbf{Decision}\\\midrule
+NFR-P1&Search p95 at most 2 seconds on 10,000 titles.&100 warmed single-hit calls yielded 9.56\,ms at rank 95.&Pass for workload\\
+NFR-A1&All actions accessible from the keyboard.&Skip, open, Back, settings, retry, settlement and pickup paths passed. Language selection used Playwright's selector API.&Partial coverage\\
+NFR-A2&Status and repair instructions visible in text independent of colour.&Empty, overlong, no-match and network cases differ. Narrow layout checks passed.&Automated paths pass\\
+NFR-U1&At least 19 of 20 participant tasks completed independently.&No participant observations are available. See Appendix~\ref{app:tasks}.&Unmeasured\\
+NFR-R1&No partial writes on failed import or return.&Two injected rejection paths preserved the original state.&Pass for cases\\
+NFR-D1&No application request logs containing queries or account calls.&Handler suppresses request-line logging and returns no-store headers.&Code reviewed\\
+\bottomrule\end{tabularx}\par}\end{table}
+
+
+\subsection{What the browser checks establish}
+The submitted Playwright script ran with Playwright Core 1.66.1 and axe-core 4.14.1. It inspected five states under selected A and AA rules. The validation view, dark settings, high-contrast settings, a record at 200\% text size and a successful loan each returned an empty violation list.
+
+At 320 CSS pixels, the settings dialog and record view fit the available width with larger text and wider spacing. The test also simulated forced colours, checked the focused heading and restored defaults. A route interception interrupted one search. Activating Retry returned two records, and Escape restored the second result. The final account view fit at 320 pixels in both languages.
+
+\subsection{Interpreting a pass}
+A browser can confirm the active element and the presence of a live region. It cannot answer whether a listener understood the message or heard it twice. Native screen-reader checks, real operating-system colour settings and 400\% browser zoom remain priorities. The evidence does not establish WCAG conformance.
+
+
+\section{Formal safety property and fault management}
+\subsection{Safety property}
+An authenticated patron with posted debt above CNY~50 must leave a failed checkout with the same balance, stock, loans and holds as before. Let \(B_u\) be the patron's balance, \(S_b\) shelf stock, \(R_{b,-u}\) ready claims held by others and \(W_{u,b}\) a waiting claim for this patron. For a valid title and integer quantity \(n\), the admission condition is
+\[
+\begin{aligned}
+G(u,b,n)={}&\operatorname{patron}(u)\land 1\leq n\leq3\land B_u\leq50\\
+            &{}\land\neg W_{u,b}\land S_b-R_{b,-u}\geq n .
+\end{aligned}
+\]
+A rejected request leaves the persistent state unchanged. On success, shelf stock falls by \(n\), one loan row opens for \(n\) copies and the patron's own hold is consumed. Counting only other users' ready claims lets the rightful claimant collect a reserved copy.
+
+\subsection{Finite model and illegal transition}
+The executable model reduces the system to one patron and one copy. A state \((B,S,L)\) records debt, shelf stock and the open-loan flag. There are four balances \(\{0,50,51,62\}\), two legal inventory states and three actions. The checker enumerated \(4\times2\times3=24\) transitions and verified \(S+L=1\), non-negativity and the debt guard.
+
+\begin{table}[H]\centering\small\caption{A rejected loan and a successful retry in the finite model}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}P{.17\linewidth}P{.18\linewidth}P{.17\linewidth}L@{}}\toprule
+\textbf{Before}&\textbf{Action}&\textbf{After}&\textbf{Interpretation}\\\midrule
+\((62,1,0)\)&Borrow&\((62,1,0)\)&The forbidden successor \((62,0,1)\) would create a loan while blocked.\\
+\((62,1,0)\)&Settle&\((0,1,0)\)&The account clears. Inventory stays unchanged.\\
+\((0,1,0)\)&Borrow&\((0,0,1)\)&The copy moves from shelf to active loan.\\
+\bottomrule\end{tabularx}\par}\end{table}
+
+On a successful issue the two inventory terms change by opposite amounts. Return reverses them. Payment and rejected operations change neither term. These cases explain why conservation holds in the model. The model assumes on-time returns and excludes queues, concurrency and unavailable external stock. The transaction tests cover selected cases beyond that abstraction.
+
+\subsection{Failure management}
+A failed read can be repeated. A lost response after a write is ambiguous because the commit may already have occurred. The desk therefore directs the reader to refresh the account before trying again. An already closed loan fails the active-loan check. A second independent borrow can still succeed if stock is available, so an automatic replay would be unsafe. A future remote service should use request identifiers to detect duplicate submissions.
+
+
+\section{Metrics, estimation and delivery measures}\label{sec:perf}
+\subsection{Search latency under different result counts}
+The original benchmark measures a unique result. We extended it with two workloads that return more matches. All three use the same synthetic 10,000-title SQLite catalog, ten warmups and 100 timed service calls each. Each call includes fetching, constructing records and sorting. The timer excludes HTTP, browser rendering and participant reading time. The nearest-rank p95 is observation 95 in ascending order.
+
+\begin{table}[H]\centering\small\caption{Local search latency over 10,000 synthetic titles}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}Lrrrrr@{}}\toprule
+\textbf{Query family}&\textbf{Hits}&\textbf{Shown}&\textbf{Median (ms)}&\textbf{p95 (ms)}&\textbf{Max (ms)}\\\midrule
+Unique topic number&1&1&8.96&9.56&10.53\\
+Subject 10 through 19&500&50&11.24&11.82&12.25\\
+Common title prefix&10,000&50&48.91&53.60&57.27\\
+\bottomrule\end{tabularx}\par}\end{table}
+
+\begin{figure}[htbp]\centering{\small
+\noindent\begin{tabularx}{\linewidth}{@{}P{.25\linewidth}Lr@{}}
+One match & \rule{.1593\linewidth}{7pt} & 9.56\,ms\\
+500 matches & \rule{.197\linewidth}{7pt} & 11.82\,ms\\
+10,000 matches & \rule{.8933\linewidth}{7pt} & 53.60\,ms\\
+\end{tabularx}\par}
+\caption{Search p95, on a common zero-to-60\,ms scale. The last two searches display the same number of rows but process very different amounts of data.}\label{fig:f5}\end{figure}
+
+At the broadest query, p95 was about 5.6 times the single-hit value. The service builds and sorts every match before returning the first 50. A useful next experiment is to move ranking and limiting into SQL, then verify that the returned order and total are unchanged. The previous 8.15\,ms single-hit result belongs to the earlier build. These runs do not isolate the cost of any one code change.
+
+\subsection{Source size and path complexity}
+Excluding blank lines and full-line comments, the five Python files contribute 215 lines for the catalog, 68 for the CLI, 22 for policy, 189 for HTTP and 209 for circulation. The interface contributes 401 lines in \texttt{app.js} and 90 in \texttt{i18n.js}. The resulting 1,194 lines exclude HTML, CSS, tests and tools. The earlier estimate used 852 lines.
+
+Using a decision-count convention following \citet{mccabe1976}, count each explicit condition and additional short-circuit alternative, treating a chained range comparison as one condition. Quantity validation has two decisions and \(V(G)=3\). The three explicit guards in checkout give \(V(G)=4\), counting called helpers separately.
+
+
+\subsection{Effort estimate and sensitivity}
+Using physical source size as a proxy in the basic organic COCOMO equation gives
+\[
+ E=2.4\,(\mathrm{KLOC})^{1.05}=2.4(1.194)^{1.05}\approx2.89\ \text{person-months}.
+\]
+The earlier 0.852 KLOC estimate gave 2.03 person-months. The extra interface and language code changes the size estimate. The calculation cannot establish hours worked or individual contribution. The coefficients have not been calibrated to a small Python teaching application.
+\begin{table}[H]\centering\small\caption{Effort drivers for review planning}
+\par\smallskip\begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.23\linewidth}LL@{}}\toprule
+\textbf{Driver} & \textbf{Assumption} & \textbf{Effect}\\\midrule
+RELY & High for loan integrity & Additional rollback checks\\
+DATA & Small synthetic fixture & Low storage complexity\\
+SCED & Short academic deadline & Restrict scope and rehearse early\\
+\bottomrule\end{tabularx}\endgroup\par\end{table}
+
+These drivers guide review priorities. The basic calculation does not apply extra multipliers.
+\subsection{Delivery measures}
+The following definitions adapt delivery measures~\citep{forsgren2018} to a demonstration release. A reproducible series requires dated commits, tags and incident records. The archive contains no such series.
+\begin{table}[H]\centering\small\caption{Proposed delivery measures}
+\par\smallskip\begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.23\linewidth}LL@{}}\toprule
+\textbf{Measure} & \textbf{Numerator or interval} & \textbf{Evidence source}\\\midrule
+Release frequency & Successful demo releases per week & Tags with release notes\\
+Change lead time & Commit to working release, median & Git and deployment times\\
+Change failure rate & Releases needing rollback or immediate fixes divided by releases & Incident and release logs\\
+\bottomrule\end{tabularx}\endgroup\par\end{table}
+
+\section{Project management and responsibility}
+\subsection{An earned-value decision}
+Suppose a review has planned value 50, earned value 40 and actual cost 58, all in the same budget units. Then
+\[
+\mathrm{CPI}=40/58=0.69,\quad\mathrm{SPI}=40/50=0.80,\quad
+\mathrm{CV}=-18,\quad\mathrm{SV}=-10.
+\]
+In this example the work costs more than the value earned and falls behind plan. The appropriate scope decision is to defer optional filters while preserving the debt guard and the keyboard path. This is a worked scenario, independent of actual project expenditure.
+
+\subsection{Feature freeze and release priority}
+The proposed release baseline comprises bilingual search, accounts, circulation, reservations and staff settlement. During the freeze, changes to scope go into the backlog. A correction to stock integrity, keyboard navigation or a blocking rule requires a regression case and a repeat of the affected browser path.
+
+A loan granted to a blocked account or a double issue would invalidate the central demonstration. Either failure should stop a release. A missing screen-reader evaluation instead limits the claims that can be made about accessibility. The next page assigns a monitoring signal and a response to each risk.
+
+
+\subsection{Risk mitigation, monitoring and management}
+Owner roles identify who should respond. They do not assign unverified work to a named team member.
+\begin{table}[H]\centering\small\caption{Risk mitigation, monitoring and management}
+\par\smallskip\begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.22\linewidth}LLL@{}}\toprule
+\textbf{Risk and owner role} & \textbf{Mitigate} & \textbf{Monitor} & \textbf{Respond}\\\midrule
+Missed message, UX & Native controls and text & T20 announcements & Simplify live regions and retest\\
+Last-copy race, service & Serialized write transaction & Two concurrent checkouts & Stop lending and reconcile\\
+False availability, data & Subtract ready holds & Free stock vs queue & Reconcile before reopening\\
+Lost response, service & Show recovery text & Account after failure & Refresh before retry\\
+Scope growth, lead & Freeze release scope & New feature requests & Defer optional filters\\
+Demo failure, presenter & Isolated fixture and local runtime & Rehearsal start & Use browser log and trace\\
+Private account shown, staff & Synthetic data and logout & Shared screen & End session and review exposure\\
+\bottomrule\end{tabularx}\endgroup\par\end{table}
+
+\subsection{Branching, CI and rollback}
+Use a short branch named for the affected requirement. Attach the failing case and the revised result to a pull request. A second reviewer should follow the reader path in a clean demo before merging a change to focus handling or checkout.
+
+The supplied GitHub Actions workflow runs on pushes and pull requests. It sets up Python 3.12, installs the development tools, runs Ruff and pytest, and checks the syntax of \texttt{web/app.js}. It does not run the browser suite, the finite model or the benchmark. Those checks were run locally for this report, including a separate syntax check of \texttt{web/i18n.js}. Hosted run results and branch protection cannot be inferred from the workflow file.
+
+For the course release, tag the reviewed commit as \texttt{v1.0} after approval. The v2 label identifies the supplied application revision. It does not certify a Git tag. If a change affects stored records, preserve a compatible backup before deployment. A rollback must restore a tested code and database pair. Exclude runtime databases from the shared source package.
+
+\subsection{Professional responsibility}
+A setting such as enlarged text tells us how a person wants to read today. It cannot establish a disability. The service has no reason to attach that setting to an account. Similarly, staff need enough information to resolve a balance, but unrelated borrowing histories should remain private.
+
+A second responsibility is to communicate uncertainty. Reporting five clean automated scans as proof of accessibility would hide the risk that repeated announcements are missed. The participant protocol records unattempted tasks separately and keeps them out of the pass count.
+
+
+\section{Implementation and demonstration}
+\subsection{Running a fresh local demonstration}
+Use Python 3.11 or later with SQLite. In the application root, choose a new database filename and run the following commands. Repeat only the second command to reopen that database.
+{\footnotesize\begin{verbatim}
+python cli.py --db g6-demo.sqlite3 demo
+python cli.py --db g6-demo.sqlite3 serve
+\end{verbatim}}
+Open \url{http://127.0.0.1:8000/}. The accounts \texttt{reader}, \texttt{jun}, \texttt{mei} and \texttt{desk} share the training password \texttt{CatalogDemo!}. The fixture dates two loans 45 days before creation. Run the example on the creation day to reproduce the exact amount.
+
+\subsection{The blocked loan}
+Sign in as \texttt{reader} and return both copies of B001. With a 14-day term, each copy is 31 days late. The account now owes \(2\times31=\mathrm{CNY}\ 62\). Search for \emph{Web Accessibility}, open B004 and try to borrow one copy.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.76\linewidth]{block.png}
+\caption{The live v2 interface distinguishes stock from eligibility. Four copies are available, yet the account balance blocks the loan. The message gives the amount, threshold and next action.}\label{fig:f6}\end{figure}
+
+Sign out, use \texttt{desk} to record the settlement and sign back in as \texttt{reader}. Borrowing one copy now changes availability from four to three. Returning to results shows the new count. To check the queue independently, return B005 as \texttt{jun} and collect it as \texttt{mei} after the pickup notice appears.
+
+
+\subsection{Reproducing the evidence}
+The Python checks use a temporary database. The browser script needs Node.js, npm, a supported Chromium installation and an unused local port 18846. These commands follow the v2 project layout.
+{\small{\footnotesize\begin{verbatim}
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m ruff check .
+python check_model.py
+python benchmark.py
+node --check web/app.js
+node --check web/i18n.js
+npm install --no-save playwright-core@1.66.1 axe-core@4.14.1
+npx playwright-core install chromium --only-shell
+node browser-check.cjs
+\end{verbatim}}}
+For the Windows run reported here, the browser channel was set to Chrome with the environment variable \texttt{G6\_BROWSER}. The project's \texttt{benchmark.py} measures unique matches. The supplementary \texttt{measure.py} script in the report package runs the three workloads in Section~\ref{sec:perf} from the application root.
+
+\subsection{AI use and provenance}
+OpenAI Codex assisted with portions of the application, tests, documentation, translation, regression runs and preparation of this report. The source files and test logs support the numerical claims. The early weekly notes were reconstructed from project materials. No personal contribution percentages, participant quotations or signed review outcomes are inferred from generated text.
+
+\section{Conclusions}
+\label{sec:conclusion}
+The central result is that two superficially similar failures call for different remedies. A reader facing a reserved copy needs the queue. A reader with four available copies and CNY~62 in debt needs settlement. The demonstration separates those conditions, keeps the rejected loan from changing stock, and lets the reader retry after the balance clears.
+
+Version 2 also preserves the selected result across a language change and recovers from an interrupted search. A broad search stayed within the service budget but took substantially longer than a unique lookup. Limiting the visible list alone does little to reduce work before rendering.
+
+The next evaluation should start with readers who use assistive technology. Ask them to compare the second result in both languages, recover from a failed query and explain a loan refusal in their own words. Record independent completion and announcement order alongside latency. Those observations would show where further engineering will make the largest difference.
+
+
+\section*{Data availability}
+The \href{https://github.com/yangyan0921/ProjectTemplate}{team repository} identifies the course project. The application archive contains the five-title synthetic fixture, source and test suite. The accompanying \texttt{validation/} directory includes raw service timings, regression logs, the finite-model trace and the measurement script. Participant data were not collected.
+
+\section*{Declaration of competing interest}
+The source materials do not record individual competing-interest declarations.
+
+\appendix
+\section{Traceability and acceptance checks}\label{app:trace}
+\subsection{Course capabilities M1--M10}
+\begin{table}[H]\centering\small\caption{Traceability of course capabilities to implementation and tests}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}P{.10\linewidth}P{.23\linewidth}P{.24\linewidth}L@{}}\toprule
+\textbf{ID}&\textbf{Capability}&\textbf{Implementation}&\textbf{Evidence or check}\\\midrule
+M1&Register patrons and titles&Desk registration, CLI import&Live patron registration and atomic import tests.\\
+M2&Search&Catalog and language aliases&Four fields, Unicode normalization and Chinese search test.\\
+M3&Borrow&Desk and policy&Exact threshold, rejected loan and last-copy race.\\
+M4&Return and charge&Full return and per-copy cap&Early, on-time, late, capped and repeated returns.\\
+M5&Holds and notices&Ordered allocation&FIFO cancellation, transfer and simulated notice failure.\\
+M6&Staff reports&Librarian account view&Overdue quantity, positive balance and settlement in the demo.\\
+M7&Persistence&SQLite transactions&Batch rollback and state after failed notice insertion.\\
+M8&Automated tests&Five Python test modules&41 cases, four subtests and an explicit blocked-loan oracle.\\
+M9&Authentication and roles&HTTP session and stored role&Patron settlement receives 403. Logout removes the session.\\
+M10&Quantity and date checks&Policy and service clock&Fractional quantities, booleans, invalid dates and return before issue.\\
+\bottomrule\end{tabularx}\par}\end{table}
+
+
+\subsection{A reproducible test chain}
+At CNY~51 the unit test checks a single comparison. The database test in \texttt{tests/test\_desk.py} verifies that a refusal preserves the patron account and the last copy of B005. The browser demonstration uses B004 with four copies. This deliberate difference separates failure due to debt from failure due to scarcity. Both scenarios retry after settlement.
+
+\subsection{Where to find the records}
+The original policy logs, baseline benchmark and v2 accessibility record are in the application project's \texttt{evidence/} directory. The report archive separately includes the verification run, raw timings and measurement script in \texttt{validation/}. These files can be inspected without executing the application. Compiling the report uses only LaTeX, BibTeX and the four PNG figures.
+
+
+\section{Participant evaluation protocol}\label{app:tasks}
+Run the tasks on an unchanged sample catalog before any new checkouts. Use English for the reference answers below. For a bilingual follow-up, record the selected language and check the corresponding translated labels. Obtain consent and record each attempt independently.
+
+\begin{table}[H]\centering\small\caption{Independent participant tasks and pass criteria}
+{\footnotesize\renewcommand{\arraystretch}{1.0}\noindent\begin{tabularx}{\linewidth}{@{}P{.085\linewidth}L@{}}\toprule
+\textbf{ID}&\textbf{Task and expected observation}\\\midrule
+T01 & Search for Accessible Des. The only match is Accessible Design.\\
+T02 & Search by author for M. Li. The only match is Web Accessibility.\\
+T03 & Search by subject for Computing. The two matches are Database Systems and Software Engineering.\\
+T04 & Search for ISBN 9780000000003. The only match is Human-Computer Interaction.\\
+T05 & Add a space on each side of aCCESSIBLE dES and search. Results match T01.\\
+T06 & Add a space on each side of m. LI and search. Results match T02.\\
+T07 & Add a space on each side of cOMPUTING and search. Results match T03.\\
+T08 & Add a space on each side of 9780000000003 and search. Results match T04.\\
+T09 & Open Web Accessibility and identify M. Li as the author.\\
+T10 & Read ISBN 9780000000004 from the same record.\\
+T11 & Identify 2023 as the publication year.\\
+T12 & Identify four total copies and four available copies.\\
+T13 & Search for unmatched-xyz. After the no-results message, change the query to Accessible Des and find the book from T01.\\
+T14 & Search for M. Lii. After the no-results message, correct it to M. Li and find the book from T02.\\
+T15 & Search for 9780000000099. After the no-results message, enter the ISBN from T04 and find its record.\\
+T16 & Submit an empty search. The message explains what to enter and focus returns to the search field.\\
+T17 & Submit 121 copies of the letter x. The message gives the 120-character limit and asks the user to remove at least one character.\\
+T18 & Search for accessibility, open the second result and go back. The list remains and focus returns to the second result.\\
+T19 & Use only the keyboard to search, open details, go back and edit the query. Focus stays visible and never gets trapped.\\
+T20 & Use a screen reader to find and open a book. The result count, title and availability are announced clearly.\\
+\bottomrule\end{tabularx}\par}\end{table}
+
+\subsection{Scoring and records}
+The acceptance threshold is at least 19 independent completions out of 20 tasks. Record the participant code, device, browser, assistive technology and versions, start and end time, result and defect reference for each task. Count participants separately from tasks. If the protocol is repeated, report the results for each run.
+
+\noteBox{\textbf{Evidence status.} No participant sessions were supplied. All 20 human outcomes remain unmeasured. A browser assertion is recorded separately from a participant response.}
+
+
+\section{Weekly evidence and presentation}\label{app:weeks}
+\subsection{Weekly evidence index}
+\begin{table}[H]\centering\small\caption{Weekly artifacts and final report sections}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}P{.15\linewidth}LP{.31\linewidth}@{}}\toprule
+\textbf{Week}&\textbf{Main project artifact}&\textbf{Report location}\\\midrule
+WR01&Product vision and G6 scope&Section 1\\
+WR02&Delivery process and review criteria&Section 2\\
+WR03&Requirements, personas and stories&Section 3\\
+WR04&Stock states and feature mapping&Section 4\\
+WR05&Policy separation and validation&Section 5\\
+WR06&Service and storage boundaries&Section 6\\
+WR07&Threats and review findings&Sections 7--8\\
+WR08&Test design and policy transcript&Section 9\\
+WR09&Safety model and failure response&Section 10\\
+WR10&Size, complexity and estimation&Section 11\\
+WR11&Risk, ethics and CI policy&Section 12\\
+WR12&Integration, conclusions and talk&Sections 13--14, appendices\\
+\bottomrule\end{tabularx}\par}\end{table}
+
+WR01--WR09 are retrospective accounts prepared in Week 10. WR10 records the earlier build. The supplied archive contains those ten files. WR11 and WR12 were subsequently assembled in the submission package from the current implementation, local checks and this report. They document delivery policy and demonstration preparation. Actual presentation outcomes and team approval require separate records.
+
+\subsection{Week 12 final delivery checklist}
+\begin{itemize}
+\item \textbf{Application and evidence.} The submitted archive contains the application, synthetic fixture, policy tests, CI workflow and accessibility regression record. The Windows rerun and measurement samples accompany this report.
+\item \textbf{Report and demonstration.} The LaTeX project contains the report, four screenshots, bibliography and validation files. Section 13 supplies the startup procedure and the live checkout scenario.
+\item \textbf{Team submission records.} WR01--WR12 are present in the assembled upload package. Confirm the actual speakers, presentation outcomes and the Git commit carrying the course release tag \texttt{v1.0} in the team repository.
+\end{itemize}
+\subsection{Twelve-minute demonstration and three-minute discussion}
+The speaker labels describe a proposed division of the talk. They do not allocate individual development credit.
+\begin{table}[H]\centering\small\caption{Twelve-minute demonstration and three-minute discussion}
+\par\smallskip\begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\linewidth}{@{}P{.13\linewidth}P{.15\linewidth}L@{}}\toprule
+\textbf{Time} & \textbf{Speaker} & \textbf{Evidence and action}\\\midrule
+0--2 & A & Show the G6 vision. Search accessibility with keyboard and open the second hit. Back should restore focus.\\
+2--4 & A & Show US-04, FIFO and FR-10. Explain text availability and keyboard recovery.\\
+4--6 & B & Show SQLite boundaries, role checks and transactional changes. Sign in as desk to see two overdue loans, then sign out.\\
+6--8 & B & Show the TDD runs, p95 and rejected transition. Explain why 50 differs from 51.\\
+8--10 & C & As reader, return B001 \(\times\) 2. Search Web Accessibility and try Borrow. Read the CNY 62 refusal. Sign in as desk and record settlement. Retry as reader.\\
+10--11 & C & As jun return B005. As mei show the pickup notice and collect.\\
+11--12 & C & Cover screen-reader risk, CI, release and honest evidence limits.\\
+12--15 & All & Questions on model scope, roles, benchmarks and unsupported claims.\\
+\bottomrule\end{tabularx}\endgroup\par\end{table}
+
+Use a new demo database for every rehearsal. If the live service fails, Figure~\ref{fig:f6} and the state trace in Section~10 preserve the expected refusal and retry for discussion.
+
+
+\let\originalbibsection\bibsection
+\renewcommand{\bibsection}{\originalbibsection\phantomsection
+  \addcontentsline{toc}{section}{\refname}}
+\bibliography{references}
+\end{document}

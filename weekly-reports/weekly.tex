@@ -1,0 +1,274 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,booktabs,array,tabularx,xcolor,hyperref}
+\definecolor{ink}{RGB}{16,49,74}
+\definecolor{sea}{RGB}{0,104,105}
+\hypersetup{colorlinks=true,linkcolor=sea,urlcolor=sea,citecolor=sea}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\emergencystretch=3em
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\pagestyle{empty}
+\newcommand{\field}[1]{\par\vspace{6pt}{\color{sea}\sffamily\bfseries #1}\par\nobreak}
+\begin{document}
+\raggedright
+{\sffamily\bfseries\color{sea} BJUT \quad TFSE / FALL 2026 \hfill G6 \quad WR01}\par
+{\color{sea}\hrule height 1pt}\vspace{14pt}
+{\LARGE\bfseries\color{ink} Product vision and team formation\par}
+{\sffamily\small Accessibility-First Catalog \quad / \quad Week 10 reconstruction}\par
+\field{Lecture link}
+\href{https://github.com/fswarisdar/BJUT_TFSE/blob/main/ProjectTemplate/LectureProjectAlignment.md}{Week 1  /  Software products, myths and responsibility.}
+\field{Done}
+G6 chose an accessibility-first library catalog with the same circulation responsibilities as the campus LMS. The product vision follows a reader from finding a title to resolving a block. The recorded roster is S202588071, S202688286 and S202688279. The labels A, B and C refer to these IDs in that order.
+\field{Evidence}
+\begingroup\small\ttfamily
+docs/vision.md\par
+README.md\par
+data/sample\_\allowbreak{}catalog.json\par
+\endgroup
+\field{Numeric check}
+Three member IDs and five synthetic titles are present. The proposed vision covers search, stock, focus, reservations and recovery.
+\field{Risk}
+A team can mistake working search for a complete lending product.
+\field{Next plan}
+Map the checkout path and keyboard risks to the iteration plan.
+\field{AI use}
+Codex helped implement, test and document the project and reconstruct this entry. The team should verify the account against its own records before submitting.
+\par\vfill
+{\color{sea}\hrule}\vspace{5pt}
+{\small\sffamily 17 December 2026 \hfill Reconstructed from local files. Original submission timing unverified.}
+\newpage
+{\sffamily\bfseries\color{sea} BJUT \quad TFSE / FALL 2026 \hfill G6 \quad WR02}\par
+{\color{sea}\hrule height 1pt}\vspace{14pt}
+{\LARGE\bfseries\color{ink} Delivery process\par}
+{\sffamily\small Accessibility-First Catalog \quad / \quad Week 10 reconstruction}\par
+\field{Lecture link}
+\href{https://github.com/fswarisdar/BJUT_TFSE/blob/main/ProjectTemplate/LectureProjectAlignment.md}{Week 2  /  Process models and agile practice.}
+\field{Done}
+The proposed process uses two-week increments. Backlog refinement elicits user needs, planning selects the next slice and review checks a runnable build. A payment or queue change needs a concrete failing case before it enters the release.
+\field{Evidence}
+\begingroup\small\ttfamily
+docs/process.md\par
+docs/acceptance.md\par
+\endgroup
+\field{Numeric check}
+The mapping covers all five framework activities. Three examples are refinement to communication, sprint planning to planning and review to deployment.
+\field{Risk}
+An untested focus change can persist across several increments.
+\field{Next plan}
+Write user stories and attach oracles for empty input, no results and a blocked checkout.
+\field{AI use}
+Codex helped implement, test and document the project and reconstruct this entry. The team should verify the account against its own records before submitting.
+\par\vfill
+{\color{sea}\hrule}\vspace{5pt}
+{\small\sffamily 17 December 2026 \hfill Reconstructed from local files. Original submission timing unverified.}
+\newpage
+{\sffamily\bfseries\color{sea} BJUT \quad TFSE / FALL 2026 \hfill G6 \quad WR03}\par
+{\color{sea}\hrule height 1pt}\vspace{14pt}
+{\LARGE\bfseries\color{ink} Requirements and user stories\par}
+{\sffamily\small Accessibility-First Catalog \quad / \quad Week 10 reconstruction}\par
+\field{Lecture link}
+\href{https://github.com/fswarisdar/BJUT_TFSE/blob/main/ProjectTemplate/LectureProjectAlignment.md}{Week 3  /  Elicitation, conflict resolution and MoSCoW.}
+\field{Done}
+Mei needs predictable keyboard focus. Jun needs context while magnifying the page. Both are design personas. Must stories cover result counts, recovery, dated loans, reservation priority and staff settlement. FR-04 separates unsuccessful input from a successful empty result. NFR-P1 fixes a measurable service budget.
+\field{Evidence}
+\begingroup\small\ttfamily
+docs/srs.md\par
+docs/verification.md\par
+\endgroup
+\field{Numeric check}
+There are two personas, five Must stories and eleven functional requirements. The search target is p95 at most 2.0 seconds.
+\field{Risk}
+A numeric latency target alone says little about error comprehension.
+\field{Next plan}
+Model ownership of inventory, reservations and the selected search result.
+\field{AI use}
+Codex helped implement, test and document the project and reconstruct this entry. The team should verify the account against its own records before submitting.
+\par\vfill
+{\color{sea}\hrule}\vspace{5pt}
+{\small\sffamily 17 December 2026 \hfill Reconstructed from local files. Original submission timing unverified.}
+\newpage
+{\sffamily\bfseries\color{sea} BJUT \quad TFSE / FALL 2026 \hfill G6 \quad WR04}\par
+{\color{sea}\hrule height 1pt}\vspace{14pt}
+{\LARGE\bfseries\color{ink} Responsibilities and state\par}
+{\sffamily\small Accessibility-First Catalog \quad / \quad Week 10 reconstruction}\par
+\field{Lecture link}
+\href{https://github.com/fswarisdar/BJUT_TFSE/blob/main/ProjectTemplate/LectureProjectAlignment.md}{Week 4  /  Requirements modeling and feature decomposition.}
+\field{Done}
+Discovery divides into field matching and error recovery. Circulation divides into issue, return and queue allocation. The CRC table assigns search to Catalog and transactional writes to Desk. A returned copy moves to Reserved when a waiter exists. Cancelling that hold can transfer priority to a successor.
+\field{Evidence}
+\begingroup\small\ttfamily
+docs/requirements-model.md\par
+circulation.py\par
+\endgroup
+\field{Numeric check}
+The stock model has three states and six transitions after initialisation. Four responsibility rows connect presentation to storage.
+\field{Risk}
+Counting ready holds as free stock misleads the next reader.
+\field{Next plan}
+Write quantity, date and balance checks and define a per-copy charge.
+\field{AI use}
+Codex helped implement, test and document the project and reconstruct this entry. The team should verify the account against its own records before submitting.
+\par\vfill
+{\color{sea}\hrule}\vspace{5pt}
+{\small\sffamily 17 December 2026 \hfill Reconstructed from local files. Original submission timing unverified.}
+\newpage
+{\sffamily\bfseries\color{sea} BJUT \quad TFSE / FALL 2026 \hfill G6 \quad WR05}\par
+{\color{sea}\hrule height 1pt}\vspace{14pt}
+{\LARGE\bfseries\color{ink} Loan policy and validation\par}
+{\sffamily\small Accessibility-First Catalog \quad / \quad Week 10 reconstruction}\par
+\field{Lecture link}
+\href{https://github.com/fswarisdar/BJUT_TFSE/blob/main/ProjectTemplate/LectureProjectAlignment.md}{Week 5  /  Design, information hiding and reliable programming.}
+\field{Done}
+The policy module owns the term, daily rate, cap and blocking threshold. Boolean or fractional quantities are refused. A return must match the original quantity and cannot predate issue. Re-importing stock while loans or holds exist is forbidden.
+\field{Evidence}
+\begingroup\small\ttfamily
+docs/design.md\par
+policy.py\par
+tests/test\_\allowbreak{}policy.py\par
+\endgroup
+\field{Numeric check}
+The term is 14 days. Two copies returned 31 days late generate 62 CNY. The 50 CNY cap applies to each copy.
+\field{Risk}
+A mistaken greater-than-or-equal guard would block a permitted reader.
+\field{Next plan}
+Verify the complete route from a search result to a loan in SQLite.
+\field{AI use}
+Codex helped implement, test and document the project and reconstruct this entry. The team should verify the account against its own records before submitting.
+\par\vfill
+{\color{sea}\hrule}\vspace{5pt}
+{\small\sffamily 17 December 2026 \hfill Reconstructed from local files. Original submission timing unverified.}
+\newpage
+{\sffamily\bfseries\color{sea} BJUT \quad TFSE / FALL 2026 \hfill G6 \quad WR06}\par
+{\color{sea}\hrule height 1pt}\vspace{14pt}
+{\LARGE\bfseries\color{ink} Architecture and working slice\par}
+{\sffamily\small Accessibility-First Catalog \quad / \quad Week 10 reconstruction}\par
+\field{Lecture link}
+\href{https://github.com/fswarisdar/BJUT_TFSE/blob/main/ProjectTemplate/LectureProjectAlignment.md}{Week 6  /  Architecture, cloud and microservice trade-offs.}
+\field{Done}
+A local HTTP handler connects semantic HTML to Catalog and Desk. SQLite serializes writes. Checkout reads the balance and ready holds before decrementing stock in the same transaction. Keeping these checks together avoids coordinating distributed updates. The quality scenarios concern search latency and last-copy integrity.
+\field{Evidence}
+\begingroup\small\ttfamily
+docs/architecture.md\par
+server.py\par
+tests/test\_\allowbreak{}desk.py\par
+\endgroup
+\field{Numeric check}
+Two concurrent borrowers requested B005 with one shelf copy. One succeeded and stock ended at zero.
+\field{Risk}
+A broad scan can still dominate service time for larger catalogs.
+\field{Next plan}
+Inspect role enforcement and review how stock and keyboard focus are presented.
+\field{AI use}
+Codex helped implement, test and document the project and reconstruct this entry. The team should verify the account against its own records before submitting.
+\par\vfill
+{\color{sea}\hrule}\vspace{5pt}
+{\small\sffamily 17 December 2026 \hfill Reconstructed from local files. Original submission timing unverified.}
+\newpage
+{\sffamily\bfseries\color{sea} BJUT \quad TFSE / FALL 2026 \hfill G6 \quad WR07}\par
+{\color{sea}\hrule height 1pt}\vspace{14pt}
+{\LARGE\bfseries\color{ink} Security and quality review\par}
+{\sffamily\small Accessibility-First Catalog \quad / \quad Week 10 reconstruction}\par
+\field{Lecture link}
+\href{https://github.com/fswarisdar/BJUT_TFSE/blob/main/ProjectTemplate/LectureProjectAlignment.md}{Week 7  /  Authentication, privacy and technical review.}
+\field{Done}
+Public registration creates patrons. The local owner provisions librarians. The review log documents focus restoration, active-stock import protection, misleading reservation counts, validation feedback and an unresolved screen-reader question. This is a retrospective code review. Team signatures and meeting minutes are unavailable.
+\field{Evidence}
+\begingroup\small\ttfamily
+docs/security-privacy.md\par
+docs/qa-reviews.md\par
+tests/test\_\allowbreak{}live.py\par
+\endgroup
+\field{Numeric check}
+Seven threats and five review findings are recorded. Four findings have implementation changes and one remains open.
+\field{Risk}
+A shared demo machine can expose the previous account.
+\field{Next plan}
+Verify the session boundary, logout and the blocked-borrow path with pytest.
+\field{AI use}
+Codex helped implement, test and document the project and reconstruct this entry. The team should verify the account against its own records before submitting.
+\par\vfill
+{\color{sea}\hrule}\vspace{5pt}
+{\small\sffamily 17 December 2026 \hfill Reconstructed from local files. Original submission timing unverified.}
+\newpage
+{\sffamily\bfseries\color{sea} BJUT \quad TFSE / FALL 2026 \hfill G6 \quad WR08}\par
+{\color{sea}\hrule height 1pt}\vspace{14pt}
+{\LARGE\bfseries\color{ink} Test design and TDD\par}
+{\sffamily\small Accessibility-First Catalog \quad / \quad Week 10 reconstruction}\par
+\field{Lecture link}
+\href{https://github.com/fswarisdar/BJUT_TFSE/blob/main/ProjectTemplate/LectureProjectAlignment.md}{Week 8  /  White-box, black-box and automated testing.}
+\field{Done}
+Policy tests began with failing examples for debt, quantity, dates and late charges. A minimal implementation passed, then policy values moved to named constants. The integration test compares the account and inventory before and after a refusal and retries after settlement.
+\field{Evidence}
+\begingroup\small\ttfamily
+docs/test-design.md\par
+docs/TDD-TRANSCRIPT.md\par
+evidence/testslog.txt\par
+\endgroup
+\field{Numeric check}
+The policy run went from 12 failures and five passes to 17 passes. The current suite passed 40 cases plus four subtests.
+\field{Risk}
+Automation can miss how screen readers speak a changing message.
+\field{Next plan}
+Specify the illegal loan transition and inject a failure during return.
+\field{AI use}
+Codex helped implement, test and document the project and reconstruct this entry. The team should verify the account against its own records before submitting.
+\par\vfill
+{\color{sea}\hrule}\vspace{5pt}
+{\small\sffamily 17 December 2026 \hfill Reconstructed from local files. Original submission timing unverified.}
+\newpage
+{\sffamily\bfseries\color{sea} BJUT \quad TFSE / FALL 2026 \hfill G6 \quad WR09}\par
+{\color{sea}\hrule height 1pt}\vspace{14pt}
+{\LARGE\bfseries\color{ink} Safety property and failure recovery\par}
+{\sffamily\small Accessibility-First Catalog \quad / \quad Week 10 reconstruction}\par
+\field{Lecture link}
+\href{https://github.com/fswarisdar/BJUT_TFSE/blob/main/ProjectTemplate/LectureProjectAlignment.md}{Week 9  /  Formal methods and fault management.}
+\field{Done}
+The model restricts the state to posted debt, one available unit and one active-loan flag. Borrow at a balance of 62 leaves state unchanged. A settlement enables the next legal issue. The database test also injects a failed notice insert and checks rollback across the loan, shelf and hold.
+\field{Evidence}
+\begingroup\small\ttfamily
+docs/formal.md\par
+check\_\allowbreak{}model.py\par
+evidence/modellog.txt\par
+\endgroup
+\field{Numeric check}
+Four balances, two inventory states and three actions give 24 checked transitions. No conservation or debt assertion failed.
+\field{Risk}
+The small model omits multiple patrons and queue order.
+\field{Next plan}
+Report the model boundary alongside complexity and service timing.
+\field{AI use}
+Codex helped implement, test and document the project and reconstruct this entry. The team should verify the account against its own records before submitting.
+\par\vfill
+{\color{sea}\hrule}\vspace{5pt}
+{\small\sffamily 17 December 2026 \hfill Reconstructed from local files. Original submission timing unverified.}
+\newpage
+{\sffamily\bfseries\color{sea} BJUT \quad TFSE / FALL 2026 \hfill G6 \quad WR10}\par
+{\color{sea}\hrule height 1pt}\vspace{14pt}
+{\LARGE\bfseries\color{ink} Size, effort and delivery measures\par}
+{\sffamily\small Accessibility-First Catalog \quad / \quad Current week}\par
+\field{Lecture link}
+\href{https://github.com/fswarisdar/BJUT_TFSE/blob/main/ProjectTemplate/LectureProjectAlignment.md}{Week 10  /  Software metrics, estimation and DevOps.}
+\field{Done}
+The source count covers six production files. Decision counts cover the quantity validator and borrowing guard. The organic effort estimate uses a size proxy. RELY, DATA and SCED are discussed separately. The proposed delivery measures are release frequency, change lead time and change failure rate.
+\field{Evidence}
+\begingroup\small\ttfamily
+docs/metrics-estimate.md\par
+policy.py\par
+circulation.py\par
+evidence/benchout.json\par
+\endgroup
+\field{Numeric check}
+V(G) is 3 for quantity and 4 for borrow under the stated convention. At 0.852 KLOC the illustrative estimate is 2.03 person-months. Service p95 was 8.15 ms.
+\field{Risk}
+A single-hit benchmark does not predict broad-query latency.
+\field{Next plan}
+Freeze the core feature set and plan responses to demo and accessibility risks.
+\field{AI use}
+Codex assisted with implementation, test execution, measurement and drafting. The estimate uses a size proxy. It is independent of team timesheets.
+\par\vfill
+{\color{sea}\hrule}\vspace{5pt}
+{\small\sffamily 17 December 2026 \hfill Measured on the local demonstration build.}
+\end{document}

@@ -3,39 +3,85 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AccessCatalog | Campus library</title>
+  <title data-zh="AccessCatalog | 校园图书馆">AccessCatalog | Campus library</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="/i18n.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to main content</a>
-  <header><div class="shell"><p class="eyebrow">BJUT · Group G6</p><h1>AccessCatalog</h1><p>Find a book by title, author, subject, or ISBN.</p></div></header>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to main content</a>
+  <header>
+    <div class="shell">
+      <div class="top-row">
+        <p class="eyebrow" data-zh="北京工业大学 · G6 小组">BJUT · Group G6</p>
+        <button id="preferences" aria-haspopup="dialog" data-zh="无障碍设置">Accessibility settings</button>
+        <div class="language">
+          <label for="language" data-zh="语言">Language</label>
+          <select id="language">
+            <option value="zh" lang="zh-CN">简体中文</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </div>
+      </div>
+      <h1>AccessCatalog</h1>
+      <p data-zh="按书名、作者、主题或 ISBN 查找图书。">Find a book by title, author, subject, or ISBN.</p>
+    </div>
+  </header>
+  <dialog aria-labelledby="settings-title" id="settings">
+    <div class="top-row">
+      <h2 id="settings-title" data-zh="无障碍设置">Accessibility settings</h2>
+      <button id="close-settings" data-zh="关闭">Close</button>
+    </div>
+    <label for="scale" data-zh="文字大小">Text size</label>
+    <select id="scale">
+      <option value="100">100%</option>
+      <option value="125">125%</option>
+      <option value="150">150%</option>
+      <option value="175">175%</option>
+      <option value="200">200%</option>
+    </select>
+    <label for="theme" data-zh="显示模式">Display mode</label>
+    <select id="theme">
+      <option value="standard" data-zh="标准">Standard</option>
+      <option value="dark" data-zh="深色">Dark</option>
+      <option value="contrast" data-zh="高对比度">High contrast</option>
+    </select>
+    <label><input type="checkbox" id="strong"> <span data-zh="增强焦点边框">Stronger focus outline</span></label>
+    <label><input type="checkbox" id="spacing"> <span data-zh="增大文字间距">Wider text spacing</span></label>
+    <label><input type="checkbox" id="shortcuts" checked aria-describedby="keys"> <span data-zh="启用快捷键">Enable shortcuts</span></label>
+    <p id="keys" data-zh="Mac 按 Option，Windows 按 Alt，搭配 S 或 1 搜索、A 或 2 打开设置、L 或 3 跳到账户。请使用主键盘数字。Esc 关闭设置或从详情返回。">Hold Option on Mac or Alt on Windows. Use S or 1 for search, A or 2 for settings, L or 3 for account. Use the number row. Esc closes settings or returns from details.</p>
+    <button id="reset" data-zh="恢复默认设置">Restore defaults</button>
+    <p role="status" id="settings-status"></p>
+  </dialog>
   <main id="main" class="shell">
-    <nav><a href="#query">Find books</a> · <a href="#account">Library account</a></nav>
+    <nav><a href="#query" data-zh="查找图书">Find books</a> · <a href="#account" data-zh="图书馆账户">Library account</a></nav>
+    <p id="key-hint" class="hint"></p>
     <form id="search-form" role="search" novalidate>
-      <label for="query">Search the catalog</label>
-      <div class="search-row"><input id="query" name="q" type="search" autocomplete="off"  aria-describedby="search-help" required><button type="submit">Search</button></div>
-      <p id="search-help" class="hint">Try “Accessible” or “Database”. Use up to 120 characters. Tab moves to results.</p>
+      <label for="query" data-zh="馆藏检索">Search the catalog</label>
+      <div class="search-row"><input id="query" name="q" type="search" autocomplete="off" aria-describedby="search-help" required><button type="submit" data-zh="搜索">Search</button></div>
+      <p id="search-help" class="hint" data-zh="试试“无障碍”或“数据库”。最多输入 120 个字符。按 Tab 键移至搜索结果。">Try “Accessible” or “Database”. Use up to 120 characters. Tab moves to results.</p>
     </form>
-    <p id="status" role="status" aria-live="polite" aria-atomic="true">Ready to search.</p>
-    <section id="results-panel" aria-labelledby="results-title" hidden><h2 id="results-title">Results</h2><ol id="results"></ol></section>
-    <section id="detail-panel" aria-labelledby="detail-title" hidden><h2 id="detail-title" tabindex="-1">Record details</h2><dl id="detail"></dl><div id="actions" hidden>
-    <label for="qty">Copies to borrow</label><select id="qty"><option>1</option><option>2</option><option>3</option></select>
-    <button id="borrow" type="button">Borrow</button>
-    <button id="hold" type="button">Place hold</button></div>
-    <p id="signin-hint"><a href="#account">Sign in as a patron</a> to borrow or reserve this title.</p>
-    <button id="back" type="button">Back to results</button></section>
-    <section aria-labelledby="account"><h2 id="account" tabindex="-1">Library account</h2>
-    <form id="auth">
-      <label for="name">Account name</label><input id="name" autocomplete="username" required>
-      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
-      <p class="hint">New patron? Use 3–32 letters, digits, underscores or hyphens and a password of 8–128 characters.</p>
-      <button value="login">Sign in</button> <button value="register">Register as patron</button>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true" data-zh="请输入关键词开始搜索。">Ready to search.</p>
+    <button type="button" id="retry" hidden data-zh="重试搜索">Retry search</button>
+    <section id="results-panel" aria-labelledby="results-title" hidden><h2 id="results-title" data-zh="搜索结果">Results</h2><ol id="results"></ol></section>
+    <section id="detail-panel" aria-labelledby="detail-title" hidden><h2 id="detail-title" tabindex="-1" data-zh="图书详情">Record details</h2><dl id="detail"></dl><div id="actions" hidden>
+    <label for="qty" data-zh="借阅册数">Copies to borrow</label><select id="qty" aria-describedby="detail-title"><option>1</option><option>2</option><option>3</option></select>
+    <button id="borrow" type="button" data-zh="借阅">Borrow</button>
+    <button id="hold" type="button" data-zh="预约">Place hold</button></div>
+    <p id="action-status" role="status" aria-atomic="true"></p>
+    <p id="signin-hint"><a href="#account" data-zh="登录读者账户">Sign in as a patron</a><span data-zh="后即可借阅或预约此书。"> to borrow or reserve this title.</span></p>
+    <button id="back" type="button" data-zh="返回搜索结果">Back to results</button></section>
+    <section aria-labelledby="account"><h2 id="account" tabindex="-1" data-zh="图书馆账户">Library account</h2>
+    <form id="auth" novalidate>
+      <label for="name" data-zh="用户名">Account name</label><input id="name" autocomplete="username" aria-describedby="auth-help" required>
+      <label for="password" data-zh="密码">Password</label><input id="password" type="password" autocomplete="current-password" aria-describedby="auth-help" required>
+      <p id="auth-help" class="hint" data-zh="注册读者账户时，用户名需为 3–32 个字符，仅限英文字母、数字、下划线或连字符。密码需为 8–128 个字符。">New patron? Use 3–32 letters, digits, underscores or hyphens and a password of 8–128 characters.</p>
+      <button value="login" data-zh="登录">Sign in</button> <button value="register" data-zh="注册读者账户">Register as patron</button>
     </form>
-    <div id="profile" hidden><button id="refresh">Refresh account</button> <button id="logout">Sign out</button><div id="summary"></div></div>
+    <div id="profile" hidden><button id="refresh" data-zh="刷新账户">Refresh account</button> <button id="logout" data-zh="退出登录">Sign out</button><div id="summary"></div></div>
     <p role="status" aria-atomic="true" id="feedback" tabindex="-1"></p>
     </section>
   </main>
-  <footer class="shell"><p>Demonstration catalog. All records and ISBNs are synthetic.</p></footer>
+  <footer class="shell"><p data-zh="本系统仅供演示，所有图书记录和 ISBN 均为模拟数据。">Demonstration catalog. All records and ISBNs are synthetic.</p></footer>
 </body>
 </html>
