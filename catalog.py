@@ -10,6 +10,22 @@ import sqlite3
 import unicodedata
 
 
+# Alternate labels for the demo catalog. The original bibliographic fields
+# remain available to API clients and to readers searching in English.
+TITLES_ZH = {
+    "Accessible Design": "无障碍设计",
+    "Software Engineering": "软件工程",
+    "Human-Computer Interaction": "人机交互",
+    "Web Accessibility": "网页无障碍",
+    "Database Systems": "数据库系统",
+}
+SUBJECTS_ZH = {
+    "Accessibility": "无障碍",
+    "Computing": "计算机科学",
+    "Interface design": "界面设计",
+}
+
+
 class CatalogError(ValueError):
     pass
 
@@ -41,7 +57,12 @@ class Record:
         return label + (f", {self.reserved} held for pickup" if self.reserved else "")
 
     def public(self) -> dict:
-        return {**asdict(self), "availability": self.availability}
+        return {
+            **asdict(self),
+            "availability": self.availability,
+            "title_zh": TITLES_ZH.get(self.title, self.title),
+            "subject_zh": SUBJECTS_ZH.get(self.subject, self.subject),
+        }
 
 
 def normalize(value: str) -> str:
@@ -181,16 +202,30 @@ class Catalog:
             raise EmptyQuery("Enter a title, author, subject, or ISBN.")
         if len(q) > 120:
             raise CatalogError("Query is too long; use 120 characters or fewer.")
+        # Include translated matches even in databases imported before localization.
+        clauses = ["instr(search_text, ?) > 0"]
+        params = [q]
+        for field, labels in (("title", TITLES_ZH), ("subject", SUBJECTS_ZH)):
+            for original, translated in labels.items():
+                if q in translated:
+                    clauses.append(f"{field} = ?")
+                    params.append(original)
         with self._connect() as db:
             rows = db.execute(
-                "SELECT id,title,author,subject,isbn,year,total_copies,available_copies,(SELECT count(*) FROM holds h WHERE h.book=records.id AND ready=1) FROM records WHERE instr(search_text, ?) > 0",
-                (q,),
+                "SELECT id,title,author,subject,isbn,year,total_copies,available_copies,(SELECT count(*) FROM holds h WHERE h.book=records.id AND ready=1) FROM records WHERE "
+                + " OR ".join(clauses),
+                params,
             ).fetchall()
         results = [Record(*row) for row in rows]
 
         def order(record: Record):
             title = normalize(record.title)
-            score = 3 if title == q else 2 if title.startswith(q) else 1
+            translated = TITLES_ZH.get(record.title, "")
+            score = 1
+            if q in (title, translated):
+                score = 3
+            elif title.startswith(q) or translated.startswith(q):
+                score = 2
             return (-score, title, record.id)
 
         results.sort(key=order)
